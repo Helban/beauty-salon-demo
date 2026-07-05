@@ -606,6 +606,9 @@ p { margin: 0 0 1rem; }
   color: rgba(255, 255, 255, .6);
 }
 .footer-bottom p { margin: 0; }
+/* The credit link sits inside a sentence, so colour alone is not enough (WCAG
+   link-in-text-block). Underline gives it a non-colour cue. */
+.footer-bottom a { text-decoration: underline; text-underline-offset: 2px; }
 
 @media (min-width: 760px) { .footer-grid { grid-template-columns: 2fr 1fr 1fr; } }
 
