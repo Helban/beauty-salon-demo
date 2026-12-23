@@ -1,16 +1,20 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { WORKING_WEEKDAYS } from '../js/schedule.js';
-import { TREATMENTS, slotsNeeded } from '../js/treatments.js';
+import { WORKING_WEEKDAYS, hoursOn } from '../js/schedule.js';
+import { PEOPLE, SLOT_MINUTES, TREATMENTS, slotsNeeded } from '../js/treatments.js';
 import { PAGES, syncedPage } from '../scripts/sync-pages.js';
 
 const inRepo = (path) => new URL(`../${path}`, import.meta.url);
 const read = (path) => readFileSync(inRepo(path), 'utf8');
 
-const PRICE_ROW = /\?zabieg=(\w+)#rezerwacja"><span class="price-name">([^<]+)<\/span><span class="price-time">(\d+) min<\/span><span class="price-amount">(\d+) zł/g;
-const pricesOn = (page) => [...read(`${page}.html`).matchAll(PRICE_ROW)].map(([, key, name, minutes, price]) => (
-  { key, name, minutes: Number(minutes), price: Number(price) }
+const PRICE_ROW = /<span class="price-name">([^<]+)<\/span> <span class="price-time">(\d+) min<\/span> <span class="price-amount">(\d+) zł<\/span> <a class="price-book" href="\/kontakt\?zabieg=(\w+)#rezerwacja" aria-label="Umów: ([^"]+)"/g;
+const PRICE_GROUP = /<p>(U Igi|U Marty)<\/p>[\s\S]*?<ul class="price-list">([\s\S]*?)<\/ul>/g;
+const pricesOn = (page) => [...read(`${page}.html`).matchAll(PRICE_GROUP)].flatMap(([, at, rows]) => (
+  [...rows.matchAll(PRICE_ROW)].map(([, name, minutes, price, key, label]) => {
+    assert.equal(label, name);
+    return { key, name, minutes: Number(minutes), price: Number(price), at };
+  })
 ));
 
 for (const page of PAGES) {
@@ -24,8 +28,10 @@ for (const page of PAGES) {
     const assets = [...markup.matchAll(/(?:https:\/\/salon\.helban\.dev)?\/((?:img|js|fonts)\/[\w./-]+)/g)].map((match) => match[1]);
     assert.ok(assets.length >= 4);
     for (const asset of assets) assert.ok(existsSync(inRepo(asset)), asset);
-    for (const [, target] of markup.matchAll(/(?:href|action)="\/([\w-]+)(?:[?#][^"]*)?"/g)) {
-      assert.ok(PAGES.includes(target), target);
+    for (const [, target, treatment, fragment] of markup.matchAll(/\s(?:href|action)="\/?([\w-]*)(?:\?zabieg=(\w+))?(?:#([\w-]+))?"/g)) {
+      assert.ok(!target || PAGES.includes(target), target);
+      assert.ok(!treatment || TREATMENTS.some(({ key }) => key === treatment), treatment);
+      if (fragment) assert.match(read(`${target || page}.html`), new RegExp(`id="${fragment}"`));
     }
   });
 
@@ -37,7 +43,7 @@ for (const page of PAGES) {
 }
 
 test('the full price list shows every treatment with its time and price', () => {
-  const expected = TREATMENTS.map(({ key, name, minutes, price }) => ({ key, name, minutes, price }));
+  const expected = TREATMENTS.map(({ key, name, minutes, price, person }) => ({ key, name, minutes, price, at: PEOPLE[person].at }));
   const byKey = (one, other) => one.key.localeCompare(other.key);
   assert.deepEqual(pricesOn('uslugi').sort(byKey), expected.sort(byKey));
 });
@@ -53,6 +59,33 @@ test('a treatment longer than an hour takes two slots', () => {
   const slots = Object.fromEntries(TREATMENTS.map((treatment) => [treatment.key, slotsNeeded(treatment)]));
   assert.equal(slots.hybryda, 1);
   assert.equal(slots.permanentny, 2);
+});
+
+const SPOKEN_WEEKS = {
+  iga: { weekdays: [1, 2, 4, 5], text: 'Pracuje w poniedziałki, wtorki, czwartki i piątki.' },
+  marta: { weekdays: [2, 3, 4, 5, 6], text: 'Pracuje od wtorku do soboty.' },
+};
+
+test('the weekdays read out by a screen reader match the schedule', () => {
+  for (const [person, { weekdays, text }] of Object.entries(SPOKEN_WEEKS)) {
+    assert.deepEqual(WORKING_WEEKDAYS[person], weekdays);
+    for (const page of ['index', 'o-nas']) {
+      assert.match(read(`${page}.html`), new RegExp(`${text}</p>\\s*<ul class="week" aria-hidden="true" data-week="${person}"`));
+    }
+  }
+});
+
+test('opening hours in the texts match the calendar', () => {
+  assert.equal(hoursOn('2027-01-08').at(0), '9:00');
+  assert.equal(hoursOn('2027-01-08').at(-1), '18:45');
+  assert.equal(hoursOn('2027-01-09').at(-1), '14:00');
+  for (const page of PAGES) assert.match(read(`${page}.html`), /9:00–20:00[\s\S]*9:00–15:15/);
+  assert.match(read('kontakt.html'), /piątku <span class="nowrap">9:00–20:00<\/span>, w&nbsp;sobotę <span class="nowrap">9:00–15:15/);
+  assert.match(read('o-nas.html'), new RegExp(`co ${SLOT_MINUTES}&nbsp;minut`));
+});
+
+test('the gallery loads its viewer', () => {
+  assert.match(read('realizacje.html'), /src="\/js\/gallery\.js"/);
 });
 
 test('the weekdays shown on the pages match the schedule', () => {

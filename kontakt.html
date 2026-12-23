@@ -59,6 +59,8 @@ h3 { font-size: 1.625rem; line-height: 1.2; }
 .skip-link:focus { top: .5rem; }
 .button { display: inline-block; padding: 1.05rem 1.6rem; border: 0; border-radius: 3px; background: var(--towel); color: #2a100a; font: 700 1.125rem/1.3 var(--sans); text-align: center; text-decoration: none; cursor: pointer; }
 .button:hover { background: #e59d8c; }
+.button:focus-visible { outline-color: var(--linen); }
+.nowrap { white-space: nowrap; }
 
 .demo-note { padding: .5rem var(--edge); background: var(--shade); font-size: .9375rem; line-height: 1.4; text-align: center; }
 
@@ -109,14 +111,17 @@ h3 { font-size: 1.625rem; line-height: 1.2; }
 .price-group { margin-top: 2.75rem; }
 .price-group p { margin-top: .15rem; }
 .price-list { margin-top: .75rem; }
-.price-list a { display: grid; grid-template-columns: 1fr auto; gap: .1rem 1rem; padding: .85rem 0; border-top: 1px solid #0f2a2040; text-decoration: none; }
-.price-list li:last-child a { border-bottom: 1px solid #0f2a2040; }
+.price-list li { position: relative; display: grid; grid-template-columns: 1fr auto; gap: .1rem 1rem; padding: .85rem 0; border-top: 1px solid #0f2a2040; }
+.price-list li:last-child { border-bottom: 1px solid #0f2a2040; }
 .price-name { font-weight: 700; }
 .price-time { grid-row: 2; }
 .price-amount { font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
-.price-book { grid-row: 2; text-align: right; text-decoration: underline; }
-.price-list a:hover .price-book { text-decoration-thickness: 2px; }
-.price-list a:hover { background: #dfebe4; }
+.price-book { grid-row: 2; text-align: right; }
+.price-book::after { content: ""; position: absolute; inset: 0; }
+.price-book:focus-visible { outline: 0; }
+.price-book:focus-visible::after { outline: 3px solid; outline-offset: -1px; }
+.price-list li:hover { background: #dfebe4; }
+.price-list li:hover .price-book { text-decoration-thickness: 2px; }
 .prices-more { margin-top: 2.25rem; }
 
 /* Who works when */
@@ -144,7 +149,7 @@ h3 { font-size: 1.625rem; line-height: 1.2; }
 .page-lead { max-width: 38rem; margin-top: 1.1rem; font-size: 1.1875rem; line-height: 1.5; }
 .page-head-photo { display: flex; align-items: end; min-height: min(72svh, 44rem); overflow: hidden; background: var(--shade); }
 .page-head-photo picture, .page-head-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 60%; }
-.page-head-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#1a0d0ae0, #1a0d0ac2 5.5rem, #1a0d0a33 11rem, #1a0d0ae6); }
+.page-head-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#1a0d0ae0, #1a0d0ac2 5.5rem, #1a0d0a33 11rem, #1a0d0a8c 52%, #1a0d0ad9); }
 .page-head-photo h1 { position: relative; z-index: 1; }
 
 .treatments { padding: 1rem var(--edge) var(--band); background: var(--glaze); color: var(--tile-dark); }
@@ -157,6 +162,7 @@ h3 { font-size: 1.625rem; line-height: 1.2; }
 .gallery li { break-inside: avoid; padding-bottom: .75rem; }
 .gallery a { display: block; }
 .gallery img { width: 100%; }
+html:has(.photo-viewer[open]) { overflow: hidden; }
 .photo-viewer { max-width: none; max-height: none; width: 100%; height: 100%; padding: 1rem; border: 0; background: #1f100df2; }
 .photo-viewer[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 1rem; justify-items: center; }
 .photo-viewer img { max-height: 100%; object-fit: contain; }
@@ -167,6 +173,7 @@ h3 { font-size: 1.625rem; line-height: 1.2; }
 
 .story { display: grid; gap: 1.25rem; padding: var(--band) var(--edge); background: var(--glaze); color: var(--tile-dark); font-size: 1.25rem; }
 .story p { max-width: 34rem; }
+@media (max-height: 40rem) { .page-head-photo { padding-top: 7.5rem; } .page-head-photo::after { background: #1a0d0aad; } }
 .portrait { background: var(--plaster); }
 .portrait-reversed { background: #2f1a17; }
 .portrait img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
@@ -209,7 +216,7 @@ h3 { font-size: 1.625rem; line-height: 1.2; }
   .prices-photo { margin-top: 2.5rem; }
   .prices-photo img { aspect-ratio: 20 / 21; }
   .price-group:first-child { margin-top: .5rem; }
-  .price-list a { grid-template-columns: 1fr 5rem 5rem 4rem; align-items: baseline; }
+  .price-list li { grid-template-columns: 1fr 5rem 5rem 4rem; align-items: baseline; }
   .price-time, .price-book { grid-row: auto; }
 
   .people { display: grid; grid-template-columns: 1fr 1fr; }
@@ -310,7 +317,7 @@ h3 { font-size: 1.625rem; line-height: 1.2; }
         <h2>Jak nas znaleźć</h2>
         <dl class="visit-facts">
           <div><dt>Adres</dt><dd>ul. Lipowa, Warszawa Powiśle. Pierwsze piętro, bez windy.</dd></div>
-          <div><dt>Godziny</dt><dd>Od poniedziałku do piątku 9:00–20:00, w&nbsp;sobotę 9:00–15:15.</dd></div>
+          <div><dt>Godziny</dt><dd>Od poniedziałku do piątku <span class="nowrap">9:00–20:00</span>, w&nbsp;sobotę <span class="nowrap">9:00–15:15</span>.</dd></div>
           <div><dt>Telefon</dt><dd>22&nbsp;000&nbsp;00&nbsp;00, numer przykładowy.</dd></div>
           <div><dt>Dojście</dt><dd>Niecałe 10 minut spacerem od stacji metra Centrum Nauki Kopernik. <a href="https://www.openstreetmap.org/?mlat=52.2418&amp;mlon=21.0246#map=16/52.2418/21.0246">Pokaż na mapie</a></dd></div>
         </dl>
@@ -325,8 +332,8 @@ h3 { font-size: 1.625rem; line-height: 1.2; }
       </div>
       <ul>
         <li>ul. Lipowa, Warszawa Powiśle</li>
-        <li>od poniedziałku do piątku 9:00–20:00</li>
-        <li>w sobotę 9:00–15:15</li>
+        <li>od poniedziałku do piątku <span class="nowrap">9:00–20:00</span></li>
+        <li>w sobotę <span class="nowrap">9:00–15:15</span></li>
         <li>tel. 22&nbsp;000&nbsp;00&nbsp;00, numer przykładowy</li>
       </ul>
       <ul>
