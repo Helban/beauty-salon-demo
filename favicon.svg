@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Luméa">
-  <rect width="64" height="64" rx="16" fill="#8C5560"/>
-  <text x="32" y="44" text-anchor="middle"
-        font-family="Georgia, 'Playfair Display', serif" font-size="40" font-weight="700" fill="#FAF6F2">L</text>
-  <circle cx="44" cy="20" r="3.2" fill="#BFA06A"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" fill="#0f2a20"/>
+  <path fill="#3d8468" d="M4 4h26v26H4zM34 34h26v26H34z"/>
+  <path fill="#205a45" d="M4 34h26v26H4z"/>
+  <path fill="#d98a78" d="M34 4h26v26H34z"/>
 </svg>
