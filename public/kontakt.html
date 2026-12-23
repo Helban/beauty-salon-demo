@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pl">
+<html lang="pl" data-light="day">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -20,6 +20,7 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preload" as="font" type="font/woff2" href="/fonts/brygada-1918-500.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="/fonts/albert-sans-500.woff2" crossorigin>
+  <script type="module" src="/js/booking.js"></script>
   <style>
 @font-face { font-family: "Brygada 1918"; font-weight: 500; font-display: swap; src: url(/fonts/brygada-1918-500.woff2) format("woff2"); }
 @font-face { font-family: "Albert Sans"; font-weight: 500; font-display: swap; src: url(/fonts/albert-sans-500.woff2) format("woff2"); }
@@ -142,11 +143,45 @@ h3 { font-size: 1.625rem; line-height: 1.2; }
 .visit-photo { margin-top: 2.5rem; }
 .visit .button { margin-top: 2.25rem; }
 
+/* Booking */
+.booking { padding: 8.5rem var(--edge) var(--band); background: var(--plaster); }
+.booking h1 { font-size: clamp(2.75rem, 6vw, 5.25rem); line-height: 1.02; letter-spacing: -.025em; }
+/* Sticky: the reason of a refusal shows next to the button at the bottom of a long form. */
+.booking-message { position: sticky; top: .5rem; z-index: 2; min-height: 1.6em; margin-top: 1rem; font-weight: 700; }
+.booking-message:not(:empty) { padding: .85rem 1.1rem; border-radius: 3px; background: var(--linen); color: var(--shade); }
+.field { display: block; font-weight: 700; }
+.field input { display: block; width: 100%; padding: .65rem 0; border: 0; border-bottom: 2px solid #a98075; border-radius: 0; background: none; color: inherit; font: 500 1.125rem/1.3 var(--sans); }
+.booking .day-picker select { border-color: #a98075; }
+[data-steps] { scroll-margin-top: 5.5rem; }
+.step { min-width: 0; margin-top: 2.25rem; padding: 0; border: 0; }
+.step legend { margin-bottom: .75rem; padding: 0; font: 500 1.375rem/1.25 var(--serif); }
+.booking .hours { min-height: 0; }
+.people-choice { grid-template-columns: repeat(3, 1fr); }
+.weekdays, .calendar { grid-template-columns: repeat(6, 1fr); }
+.weekdays { display: grid; gap: 5px; margin-bottom: .4rem; font-size: .9375rem; text-align: center; }
+.calendar { grid-auto-rows: 3.75rem; }
+.calendar label > span { line-height: 1.15; text-align: center; }
+.calendar b { display: block; }
+.calendar small { display: block; font-size: .875rem; font-weight: 500; }
+.booking .hours :disabled + span { background: #2b1714; color: #b39a91; }
+.calendar :disabled + span { text-decoration: none; }
+.contact-fields { display: grid; gap: 1.5rem; }
+.booking-privacy { margin-top: 1.25rem; }
+.booking-summary { min-height: 3.2em; margin-top: 1.5rem; }
+.booking-summary b { display: block; font: 500 1.5rem/1.25 var(--serif); }
+.booking-form .button { width: 100%; margin-top: 1rem; }
+.button:disabled { opacity: .6; cursor: progress; }
+.confirmation p { max-width: 36rem; margin-top: 1.25rem; }
+.confirmation .button { margin-top: 2rem; }
+.booking-room { display: none; }
+
 /* Sub-pages */
 .page-head { position: relative; padding: 9rem var(--edge) 3.5rem; background: var(--tile-dark); }
 .page-head-plaster { background: var(--plaster); }
 .page-head h1 { max-width: 60rem; font-size: clamp(2.75rem, 6vw, 5.25rem); line-height: 1.02; letter-spacing: -.025em; }
 .page-lead { max-width: 38rem; margin-top: 1.1rem; font-size: 1.1875rem; line-height: 1.5; }
+.not-found { min-height: 60svh; }
+.not-found .button { margin-top: 2rem; }
 .page-head-photo { display: flex; align-items: end; min-height: min(72svh, 44rem); overflow: hidden; background: var(--shade); }
 .page-head-photo picture, .page-head-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 60%; }
 .page-head-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#1a0d0ae0, #1a0d0ac2 5.5rem, #1a0d0a33 11rem, #1a0d0a8c 52%, #1a0d0ad9); }
@@ -229,6 +264,11 @@ html:has(.photo-viewer[open]) { overflow: hidden; }
   .visit-facts dt { margin-top: 0; }
   .visit-photo { margin: 0; }
 
+  .booking { display: grid; grid-template-columns: minmax(0, 34rem) minmax(0, 1fr); gap: 0 clamp(2.5rem, 7vw, 7rem); padding-top: 11rem; }
+  .booking-room { position: sticky; top: 2rem; display: block; height: min(46rem, 100svh - 4rem); overflow: hidden; }
+  .booking-room .room img { object-position: 74% 60%; }
+  .contact-fields { grid-template-columns: 1fr 1fr; }
+
   .page-head { padding: 11rem var(--edge) 5rem; }
   .treatments { padding-top: 2rem; }
   .treatment-group { display: grid; grid-template-columns: 4fr 8fr; gap: 0 clamp(2.5rem, 7vw, 7rem); padding-top: 5rem; }
@@ -309,8 +349,52 @@ html:has(.photo-viewer[open]) { overflow: hidden; }
   </header>
 
   <main id="tresc">
-    <section class="page-head page-head-plaster" id="rezerwacja">
-      <h1>Umów wizytę</h1>
+    <section class="booking" id="rezerwacja">
+      <div data-booking-panel>
+        <h1>Umów wizytę</h1>
+        <p class="booking-message" data-message role="status"></p>
+        <noscript><p>Rezerwacja przez internet potrzebuje JavaScriptu. Bez niego umów się telefonicznie.</p></noscript>
+        <form class="booking-form" data-booking autocomplete="off" hidden>
+          <label class="field">Zabieg
+            <span class="day-picker"><select name="zabieg" required><option value="">Wybierz z&nbsp;listy</option></select></span>
+          </label>
+          <div data-steps hidden>
+            <fieldset class="step"><legend>U&nbsp;kogo</legend><div class="hours people-choice" data-people></div></fieldset>
+            <fieldset class="step"><legend>Dzień</legend>
+              <div class="weekdays" aria-hidden="true"><span>pon.</span><span>wt.</span><span>śr.</span><span>czw.</span><span>pt.</span><span>sob.</span></div>
+              <div class="hours calendar" data-days></div>
+            </fieldset>
+            <fieldset class="step" data-hours-step hidden><legend>Godzina</legend><div class="hours" data-hours></div></fieldset>
+            <div class="step contact-fields">
+              <label class="field">Imię <input name="imie" required minlength="2" maxlength="60"></label>
+              <label class="field">Telefon <input name="telefon" type="tel" inputmode="tel" required pattern="[0-9 +]{9,16}" title="Co najmniej dziewięć cyfr"></label>
+            </div>
+            <p class="booking-privacy">To demo: imię i&nbsp;telefon zostają w&nbsp;Twojej przeglądarce. Zapisujemy sam termin i&nbsp;po dwóch dniach go zwalniamy.</p>
+            <p class="booking-summary"><b data-summary-time></b><span data-summary-treatment></span></p>
+            <button class="button" name="wyslij" type="submit">Umów wizytę</button>
+          </div>
+        </form>
+      </div>
+      <div class="confirmation" data-confirmation hidden>
+        <h2 tabindex="-1">Wizyta umówiona</h2>
+        <p class="booking-summary"><b data-confirmed-time></b><span data-confirmed-visit></span></p>
+        <p><span data-confirmed-name></span>, w&nbsp;prawdziwym gabinecie dostałabyś teraz SMS z&nbsp;potwierdzeniem. To demo, więc nikt nie czeka, ale termin naprawdę zniknął z&nbsp;kalendarza: odśwież stronę i&nbsp;sprawdź.</p>
+        <a class="button" href="/kontakt">Umów kolejną wizytę</a>
+      </div>
+      <div class="booking-room">
+        <picture class="room">
+          <source type="image/avif" media="(max-width: 39.99rem)" srcset="/img/room-morning-narrow.avif">
+          <source type="image/avif" srcset="/img/room-morning-wide.avif">
+          <source media="(max-width: 39.99rem)" srcset="/img/room-morning-narrow.webp">
+          <img src="/img/room-morning-wide.webp" width="2000" height="1125" alt="Gabinet z zielonymi kaflami na ścianie i łóżkiem do zabiegów przy oknie" loading="lazy">
+        </picture>
+        <picture class="room" data-evening-photo>
+          <source type="image/avif" media="(max-width: 39.99rem)" data-srcset="/img/room-evening-narrow.avif">
+          <source type="image/avif" data-srcset="/img/room-evening-wide.avif">
+          <source media="(max-width: 39.99rem)" data-srcset="/img/room-evening-narrow.webp">
+          <img class="evening" data-srcset="/img/room-evening-wide.webp" width="2000" height="1125" alt="">
+        </picture>
+      </div>
     </section>
     <section class="visit">
       <div>

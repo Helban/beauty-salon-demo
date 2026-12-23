@@ -1,19 +1,25 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { WORKING_WEEKDAYS, hoursOn } from '../js/schedule.js';
-import { PEOPLE, SLOT_MINUTES, TREATMENTS, slotsNeeded } from '../js/treatments.js';
+import { WORKING_WEEKDAYS, hoursOn } from '../public/js/schedule.js';
+import { SLOT_MINUTES, TREATMENTS, slotsNeeded } from '../public/js/treatments.js';
 import { PAGES, syncedPage } from '../scripts/sync-pages.js';
 
-const inRepo = (path) => new URL(`../${path}`, import.meta.url);
+const inRepo = (path) => new URL(`../public/${path}`, import.meta.url);
 const read = (path) => readFileSync(inRepo(path), 'utf8');
 
 const PRICE_ROW = /<span class="price-name">([^<]+)<\/span> <span class="price-time">(\d+) min<\/span> <span class="price-amount">(\d+) zł<\/span> <a class="price-book" href="\/kontakt\?zabieg=(\w+)#rezerwacja" aria-label="Umów: ([^"]+)"/g;
-const PRICE_GROUP = /<p>(U Igi|U Marty)<\/p>[\s\S]*?<ul class="price-list">([\s\S]*?)<\/ul>/g;
+const PEOPLE_IN_GROUP = {
+  'U Igi': () => ['iga'],
+  'U Marty': () => ['marta'],
+  'U Igi i Marty': () => ['iga', 'marta'],
+  'U Marty, laminacja i lifting także u Igi': (key) => (['laminacja', 'lifting'].includes(key) ? ['iga', 'marta'] : ['marta']),
+};
+const PRICE_GROUP = /<p>(U [^<]+)<\/p>[\s\S]*?<ul class="price-list">([\s\S]*?)<\/ul>/g;
 const pricesOn = (page) => [...read(`${page}.html`).matchAll(PRICE_GROUP)].flatMap(([, at, rows]) => (
   [...rows.matchAll(PRICE_ROW)].map(([, name, minutes, price, key, label]) => {
     assert.equal(label, name);
-    return { key, name, minutes: Number(minutes), price: Number(price), at };
+    return { key, name, minutes: Number(minutes), price: Number(price), people: PEOPLE_IN_GROUP[at.replaceAll('&nbsp;', ' ')](key) };
   })
 ));
 
@@ -43,7 +49,7 @@ for (const page of PAGES) {
 }
 
 test('the full price list shows every treatment with its time and price', () => {
-  const expected = TREATMENTS.map(({ key, name, minutes, price, person }) => ({ key, name, minutes, price, at: PEOPLE[person].at }));
+  const expected = TREATMENTS.map(({ key, name, minutes, price, people }) => ({ key, name, minutes, price, people }));
   const byKey = (one, other) => one.key.localeCompare(other.key);
   assert.deepEqual(pricesOn('uslugi').sort(byKey), expected.sort(byKey));
 });

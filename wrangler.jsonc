@@ -1,0 +1,9 @@
+{
+  "$schema": "https://www.unpkg.com/wrangler/config-schema.json",
+  "name": "beauty-salon-demo",
+  "pages_build_output_dir": "./public",
+  "compatibility_date": "2026-06-25",
+  "d1_databases": [
+    { "binding": "DB", "database_name": "salon-bookings", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+  ]
+}

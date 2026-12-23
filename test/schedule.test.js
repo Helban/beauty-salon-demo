@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   WORKING_WEEKDAYS, describeDay, easterSunday, hoursOn, todayInWarsaw, upcomingDays, weekdayOf,
-} from '../js/schedule.js';
+} from '../public/js/schedule.js';
 
 test('Christmas and the Sunday after it are skipped', () => {
   assert.deepEqual(upcomingDays('2026-12-23', 3), ['2026-12-28', '2026-12-29', '2026-12-30']);

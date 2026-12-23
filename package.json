@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "sync": "node scripts/sync-pages.js",
+    "dev": "npx wrangler@4.107.0 d1 migrations apply salon-bookings --local && npx wrangler@4.107.0 pages dev --port 8790",
     "test": "node --test \"test/**/*.test.js\"",
     "lint": "eslint ."
   },

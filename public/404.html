@@ -4,18 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <title>Realizacje | Kosmetyka na Lipowej</title>
-  <meta name="description" content="Galeria gabinetu kosmetycznego: twarz, brwi i rzęsy, paznokcie, masaż. W tej wersji demonstracyjnej zdjęcia pochodzą z banku Unsplash.">
+  <title>Nie ma takiej strony | Kosmetyka na Lipowej</title>
+  <meta name="robots" content="noindex">
   <meta name="theme-color" content="#1f100d">
-  <link rel="canonical" href="https://salon.helban.dev/realizacje">
-
-  <meta property="og:type" content="website">
-  <meta property="og:locale" content="pl_PL">
-  <meta property="og:site_name" content="Kosmetyka na Lipowej">
-  <meta property="og:title" content="Realizacje | Kosmetyka na Lipowej">
-  <meta property="og:description" content="Galeria gabinetu kosmetycznego: twarz, brwi i rzęsy, paznokcie, masaż. W tej wersji demonstracyjnej zdjęcia pochodzą z banku Unsplash.">
-  <meta property="og:url" content="https://salon.helban.dev/realizacje">
-  <meta property="og:image" content="https://salon.helban.dev/img/og-room.jpg">
 
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preload" as="font" type="font/woff2" href="/fonts/brygada-1918-500.woff2" crossorigin>
@@ -142,11 +133,45 @@ h3 { font-size: 1.625rem; line-height: 1.2; }
 .visit-photo { margin-top: 2.5rem; }
 .visit .button { margin-top: 2.25rem; }
 
+/* Booking */
+.booking { padding: 8.5rem var(--edge) var(--band); background: var(--plaster); }
+.booking h1 { font-size: clamp(2.75rem, 6vw, 5.25rem); line-height: 1.02; letter-spacing: -.025em; }
+/* Sticky: the reason of a refusal shows next to the button at the bottom of a long form. */
+.booking-message { position: sticky; top: .5rem; z-index: 2; min-height: 1.6em; margin-top: 1rem; font-weight: 700; }
+.booking-message:not(:empty) { padding: .85rem 1.1rem; border-radius: 3px; background: var(--linen); color: var(--shade); }
+.field { display: block; font-weight: 700; }
+.field input { display: block; width: 100%; padding: .65rem 0; border: 0; border-bottom: 2px solid #a98075; border-radius: 0; background: none; color: inherit; font: 500 1.125rem/1.3 var(--sans); }
+.booking .day-picker select { border-color: #a98075; }
+[data-steps] { scroll-margin-top: 5.5rem; }
+.step { min-width: 0; margin-top: 2.25rem; padding: 0; border: 0; }
+.step legend { margin-bottom: .75rem; padding: 0; font: 500 1.375rem/1.25 var(--serif); }
+.booking .hours { min-height: 0; }
+.people-choice { grid-template-columns: repeat(3, 1fr); }
+.weekdays, .calendar { grid-template-columns: repeat(6, 1fr); }
+.weekdays { display: grid; gap: 5px; margin-bottom: .4rem; font-size: .9375rem; text-align: center; }
+.calendar { grid-auto-rows: 3.75rem; }
+.calendar label > span { line-height: 1.15; text-align: center; }
+.calendar b { display: block; }
+.calendar small { display: block; font-size: .875rem; font-weight: 500; }
+.booking .hours :disabled + span { background: #2b1714; color: #b39a91; }
+.calendar :disabled + span { text-decoration: none; }
+.contact-fields { display: grid; gap: 1.5rem; }
+.booking-privacy { margin-top: 1.25rem; }
+.booking-summary { min-height: 3.2em; margin-top: 1.5rem; }
+.booking-summary b { display: block; font: 500 1.5rem/1.25 var(--serif); }
+.booking-form .button { width: 100%; margin-top: 1rem; }
+.button:disabled { opacity: .6; cursor: progress; }
+.confirmation p { max-width: 36rem; margin-top: 1.25rem; }
+.confirmation .button { margin-top: 2rem; }
+.booking-room { display: none; }
+
 /* Sub-pages */
 .page-head { position: relative; padding: 9rem var(--edge) 3.5rem; background: var(--tile-dark); }
 .page-head-plaster { background: var(--plaster); }
 .page-head h1 { max-width: 60rem; font-size: clamp(2.75rem, 6vw, 5.25rem); line-height: 1.02; letter-spacing: -.025em; }
 .page-lead { max-width: 38rem; margin-top: 1.1rem; font-size: 1.1875rem; line-height: 1.5; }
+.not-found { min-height: 60svh; }
+.not-found .button { margin-top: 2rem; }
 .page-head-photo { display: flex; align-items: end; min-height: min(72svh, 44rem); overflow: hidden; background: var(--shade); }
 .page-head-photo picture, .page-head-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 60%; }
 .page-head-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#1a0d0ae0, #1a0d0ac2 5.5rem, #1a0d0a33 11rem, #1a0d0a8c 52%, #1a0d0ad9); }
@@ -229,6 +254,11 @@ html:has(.photo-viewer[open]) { overflow: hidden; }
   .visit-facts dt { margin-top: 0; }
   .visit-photo { margin: 0; }
 
+  .booking { display: grid; grid-template-columns: minmax(0, 34rem) minmax(0, 1fr); gap: 0 clamp(2.5rem, 7vw, 7rem); padding-top: 11rem; }
+  .booking-room { position: sticky; top: 2rem; display: block; height: min(46rem, 100svh - 4rem); overflow: hidden; }
+  .booking-room .room img { object-position: 74% 60%; }
+  .contact-fields { grid-template-columns: 1fr 1fr; }
+
   .page-head { padding: 11rem var(--edge) 5rem; }
   .treatments { padding-top: 2rem; }
   .treatment-group { display: grid; grid-template-columns: 4fr 8fr; gap: 0 clamp(2.5rem, 7vw, 7rem); padding-top: 5rem; }
@@ -290,7 +320,6 @@ html:has(.photo-viewer[open]) { overflow: hidden; }
   .room .evening { transition: none; }
 }
 </style>
-  <script type="module" src="/js/gallery.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#tresc">Przejdź do treści</a>
@@ -302,7 +331,7 @@ html:has(.photo-viewer[open]) { overflow: hidden; }
     <nav class="site-nav" id="menu" aria-label="Główna" popover>
       <button class="menu-button menu-close" type="button" popovertarget="menu" popovertargetaction="hide">Zamknij</button>
       <a href="/uslugi">Usługi</a>
-      <a href="/realizacje" aria-current="page">Realizacje</a>
+      <a href="/realizacje">Realizacje</a>
       <a href="/o-nas">O nas</a>
       <a href="/blog">Blog</a>
       <a href="/kontakt">Kontakt</a>
@@ -310,28 +339,11 @@ html:has(.photo-viewer[open]) { overflow: hidden; }
   </header>
 
   <main id="tresc">
-    <section class="page-head page-head-plaster">
-      <h1>Realizacje</h1>
-      <p class="page-lead">W&nbsp;tym demie galerię wypełniają zdjęcia z&nbsp;Unsplash. Na stronie prawdziwego gabinetu byłyby tu zdjęcia klientek, które się na to zgodziły.</p>
+    <section class="page-head page-head-plaster not-found">
+      <h1>Nie ma takiej strony</h1>
+      <p class="page-lead">Adres mógł się zmienić albo wkradła się literówka.</p>
+      <a class="button" href="/">Wróć na stronę główną</a>
     </section>
-    <ul class="gallery">
-      <li><a href="/img/gallery-mask-large.webp" data-photo><picture><source type="image/avif" srcset="/img/gallery-mask.avif"><img src="/img/gallery-mask.webp" width="760" height="507" alt="Maska nakładana pędzlem na twarz" decoding="async"></picture></a></li>
-      <li><a href="/img/gallery-brow-large.webp" data-photo><picture><source type="image/avif" srcset="/img/gallery-brow.avif"><img src="/img/gallery-brow.webp" width="760" height="1140" alt="Brew i oko w smudze słońca" decoding="async" fetchpriority="high"></picture></a></li>
-      <li><a href="/img/gallery-cleansing-large.webp" data-photo><picture><source type="image/avif" srcset="/img/gallery-cleansing.avif"><img src="/img/gallery-cleansing.webp" width="760" height="633" alt="Mycie twarzy pianką" decoding="async"></picture></a></li>
-      <li><a href="/img/gallery-lashes-large.webp" data-photo><picture><source type="image/avif" srcset="/img/gallery-lashes.avif"><img src="/img/gallery-lashes.webp" width="760" height="1140" alt="Układanie rzęs pęsetą" decoding="async"></picture></a></li>
-      <li><a href="/img/gallery-skin-large.webp" data-photo><picture><source type="image/avif" srcset="/img/gallery-skin.avif"><img src="/img/gallery-skin.webp" width="760" height="1139" alt="Twarz w półcieniu, błyszcząca skóra" decoding="async"></picture></a></li>
-      <li><a href="/img/gallery-hands-large.webp" data-photo><picture><source type="image/avif" srcset="/img/gallery-hands.avif"><img src="/img/gallery-hands.webp" width="760" height="684" alt="Dłonie z paznokciami w naturalnym kolorze" decoding="async"></picture></a></li>
-      <li><a href="/img/gallery-massage-large.webp" data-photo><picture><source type="image/avif" srcset="/img/gallery-massage.avif"><img src="/img/gallery-massage.webp" width="760" height="1087" alt="Masaż twarzy" decoding="async"></picture></a></li>
-      <li><a href="/img/gallery-manicure-large.webp" data-photo><picture><source type="image/avif" srcset="/img/gallery-manicure.avif"><img src="/img/gallery-manicure.webp" width="760" height="507" alt="Opracowanie paznokci przy lampie" decoding="async"></picture></a></li>
-    </ul>
-    <section class="closing">
-      <h2>Sprawdź na sobie</h2>
-      <a class="button" href="/kontakt#rezerwacja">Umów wizytę</a>
-    </section>
-    <dialog class="photo-viewer" aria-label="Powiększone zdjęcie">
-      <img alt="">
-      <form method="dialog"><button class="button">Zamknij</button></form>
-    </dialog>
   </main>
 
   <footer class="site-footer">
