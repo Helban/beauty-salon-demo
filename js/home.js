@@ -26,8 +26,12 @@ const showLight = async (hour) => {
   const evening = isEvening(hour);
   if (evening) {
     loadEveningPhoto();
-    // A failed photo only means that the room stays in daylight; the booking goes on.
-    await eveningPhoto.querySelector('img').decode().catch(() => undefined);
+    try {
+      await eveningPhoto.querySelector('img').decode();
+    } catch (error) {
+      console.error('Evening photo failed, the room stays in daylight', error);
+      return;
+    }
     if (hourGrid.querySelector('input:checked')?.value !== hour) return;
   }
   document.documentElement.dataset.light = evening ? 'evening' : 'day';

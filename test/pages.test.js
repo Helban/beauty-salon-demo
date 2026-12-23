@@ -14,8 +14,8 @@ for (const page of INLINED_PAGES) {
 
   test(`${page} links only to files that exist and never to .html`, () => {
     const markup = read(page);
-    assert.deepEqual(markup.match(/href="[^"]*\.html/g), null);
-    const assets = [...markup.matchAll(/(?:src|srcset|href|url\()=?"?\/?((?:img|js|fonts)\/[\w./-]+)/g)].map((match) => match[1]);
+    assert.deepEqual(markup.match(/(?:href|action|content)="[^"]*\.html/g), null);
+    const assets = [...markup.matchAll(/(?:src|srcset|href|content|url\()=?"?(?:https:\/\/salon\.helban\.dev)?\/?((?:img|js|fonts)\/[\w./-]+)/g)].map((match) => match[1]);
     assert.ok(assets.length > 10);
     for (const asset of assets) assert.ok(existsSync(new URL(`../${asset}`, import.meta.url)), asset);
   });
