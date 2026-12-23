@@ -1,161 +1,162 @@
 import { fetchAvailability, sendBooking } from './api.js';
-import { startsOn } from './booking-rules.js';
+import { startsOn, worksOn } from './booking-rules.js';
 import { createCalendar } from './calendar.js';
+import { showConfirmation } from './confirmation.js';
 import { showLight } from './room-light.js';
 import { describeDay, hoursOn } from './schedule.js';
 import { createTile } from './tiles.js';
-import { findTreatment, PEOPLE, TREATMENTS } from './treatments.js';
+import { createTreatmentList, startsOfTreatment } from './treatment-list.js';
+import { findTreatment, PEOPLE } from './treatments.js';
 
 const ANYONE = 'dowolna';
-const SECOND_TAP_MS = 700;
 const MESSAGES = {
-  taken: 'Ktoś przed chwilą zajął ten termin. Wybierz inny.',
-  invalid: 'Tego terminu nie można już umówić. Wybierz inny.',
+  taken: 'Ktoś przed chwilą zajął ten termin.',
+  invalid: 'Tego terminu nie można już umówić.',
   failed: 'Nie udało się zapisać wizyty. Sprawdź połączenie i spróbuj jeszcze raz.',
   offline: 'Nie udało się pobrać wolnych terminów. Odśwież stronę za chwilę.',
+  full: 'Na najbliższe dni nie ma już miejsca na ten zabieg. Wybierz inny.',
 };
 
 const form = document.querySelector('[data-booking]');
 const fields = form.elements;
 const part = (name) => document.querySelector(`[data-${name}]`);
 const addressed = new URLSearchParams(window.location.search);
-// The day and hour the visitor wants: first from the address, then whatever she picks. They
-// survive a change of treatment or person, which redraws the tiles.
+
+// The slot the visitor wants: first from the address, then whatever she picks. It survives a
+// change of treatment or person, so that a detour does not lose it.
 const wish = { day: addressed.get('dzien'), hour: addressed.get('godzina') };
 let availability = [];
+let treatment = null;
 
+const say = (text) => { part('message').textContent = text; };
 const checked = (name) => form.querySelector(`input[name="${name}"]:checked`)?.value;
 const check = (name, value) => {
-  const input = [...form.querySelectorAll(`input[name="${name}"]:enabled`)].find((tile) => tile.value === value);
-  if (input) input.checked = true;
-  return Boolean(input);
+  [...form.querySelectorAll(`input[name="${name}"]`)].find((tile) => tile.value === value).checked = true;
 };
-const say = (text) => { part('message').textContent = text; };
 
-const chosenTreatment = () => findTreatment(fields.zabieg.value);
-const chosenPeople = () => (checked('osoba') === ANYONE ? chosenTreatment().people : [checked('osoba')]);
-const startsOnDay = ({ day, free }) => startsOn(day, chosenTreatment(), chosenPeople(), free);
+const chosenPeople = () => (checked('osoba') === ANYONE ? treatment.people : [checked('osoba')]);
+const slotText = (day, hour) => `${describeDay(day)}, ${hour}`;
 
 const showSummary = () => {
-  const treatment = chosenTreatment();
   const [day, hour] = [checked('dzien'), checked('godzina')];
-  part('summary-treatment').textContent = treatment ? `${treatment.name}, ${treatment.minutes} min, ${treatment.price} zł` : 'Wybierz zabieg';
-  part('summary-time').textContent = day && hour ? `${describeDay(day)}, ${hour}` : '';
-  if (hour) showLight(hour);
+  part('summary-time').textContent = slotText(day, hour);
+  part('summary-treatment').textContent = `${treatment.name}, ${treatment.minutes} min, ${treatment.price} zł`;
+  showLight(hour);
 };
 
-const showHours = () => {
-  const day = checked('dzien');
-  part('hours-step').hidden = !day;
-  if (!day) {
-    part('hours').replaceChildren();
+const showSlot = (starts, { day, hour }) => {
+  part('days').replaceChildren(...createCalendar(availability.map((entry) => entry.day), new Set(starts.map((entry) => entry.day))));
+  check('dzien', day);
+  const open = starts.find((entry) => entry.day === day).hours;
+  part('hours').replaceChildren(...hoursOn(day).map((slot) => createTile({
+    name: 'godzina', value: slot, content: [slot], takenNote: ', zajęte', disabled: !open.includes(slot),
+  })));
+  check('godzina', hour);
+  showSummary();
+};
+
+const slotNearestToWish = (starts) => {
+  const wishedDay = starts.find(({ day }) => day === wish.day);
+  const { day, hours } = wishedDay ?? starts[0];
+  return { day, hour: hours.includes(wish.hour) ? wish.hour : hours[0] };
+};
+
+const explainOtherSlot = ({ day, hour }) => {
+  const people = chosenPeople();
+  const dayOff = people.length === 1 && !worksOn(people[0], wish.day);
+  const reason = dayOff ? `${PEOPLE[people[0]].name} nie pracuje w wybranym dniu.` : 'Wybrany termin nie pasuje do tego zabiegu.';
+  return `${reason} Najbliższy wolny: ${slotText(day, hour).toLowerCase()}.`;
+};
+
+const showOpenSlots = () => {
+  const starts = startsOfTreatment(treatment, chosenPeople(), availability);
+  part('slots').hidden = starts.length === 0;
+  if (starts.length === 0) {
+    say(MESSAGES.full);
     return;
   }
-  const starts = new Set(startsOnDay(availability.find((entry) => entry.day === day)).map(({ hour }) => hour));
-  part('hours').replaceChildren(...hoursOn(day).map((hour) => createTile({
-    name: 'godzina', value: hour, content: [hour], takenNote: ', zajęte', disabled: !starts.has(hour),
-  })));
-  if (wish.hour && !check('godzina', wish.hour)) {
-    say(`O ${wish.hour} nie ma miejsca na ten zabieg. Wybierz inną godzinę.`);
-  }
-};
-
-const showDays = () => {
-  const openDays = new Set(availability.filter((entry) => startsOnDay(entry).length > 0).map(({ day }) => day));
-  part('days').replaceChildren(...createCalendar(availability.map(({ day }) => day), openDays));
-  if (wish.day && !check('dzien', wish.day)) {
-    say('W wybranym dniu nie ma miejsca na ten zabieg. Wybierz inny dzień.');
-  }
-  showHours();
+  const slot = slotNearestToWish(starts);
+  showSlot(starts, slot);
+  const wished = wish.day && wish.hour;
+  if (wished && (slot.day !== wish.day || slot.hour !== wish.hour)) say(explainOtherSlot(slot));
 };
 
 const showPeople = () => {
-  const { people } = chosenTreatment();
+  const { people } = treatment;
   const options = people.map((person) => [person, PEOPLE[person].name]);
   if (people.length > 1) options.unshift([ANYONE, 'Bez różnicy']);
   part('people').replaceChildren(...options.map(([value, name]) => createTile({ name: 'osoba', value, content: [name] })));
   check('osoba', options[0][0]);
+  part('people-note').textContent = people.map((person) => `${PEOPLE[person].name} przyjmuje ${PEOPLE[person].days}.`).join(' ');
 };
 
-const showTreatment = () => {
-  const treatment = chosenTreatment();
-  part('steps').hidden = !treatment;
-  if (treatment) {
-    showPeople();
-    showDays();
-  }
-  showSummary();
+const showTreatments = () => {
+  treatment = null;
+  say('');
+  part('wish').textContent = wish.day && wish.hour ? slotText(wish.day, wish.hour) : '';
+  part('treatments').replaceChildren(...createTreatmentList(availability, wish));
+  part('choice').hidden = false;
+  part('steps').hidden = true;
 };
 
-// The page gets shorter under the finger: the second tap of a quick double tap would land on
-// whatever slid there, for example a link that leaves the confirmation.
-const ignoreSecondTap = (heading) => {
-  const swallow = (event) => {
-    event.preventDefault();
-    event.stopPropagation();
-  };
-  document.addEventListener('click', swallow, { capture: true });
-  setTimeout(() => {
-    document.removeEventListener('click', swallow, { capture: true });
-    heading.focus();
-  }, SECOND_TAP_MS);
-};
-
-const showConfirmation = ({ person, day, hour, treatment: key }) => {
-  const treatment = findTreatment(key);
-  const confirmation = part('confirmation');
-  confirmation.querySelector('[data-confirmed-time]').textContent = `${describeDay(day)}, ${hour}`;
-  confirmation.querySelector('[data-confirmed-visit]').textContent = `${treatment.name} ${PEOPLE[person].at}, ${treatment.minutes} min, ${treatment.price} zł`;
-  confirmation.querySelector('[data-confirmed-name]').textContent = fields.imie.value.trim();
-  part('booking-panel').hidden = true;
-  confirmation.hidden = false;
-  confirmation.querySelector('h2').focus();
-  ignoreSecondTap(confirmation.querySelector('h2'));
-  window.history.replaceState(null, '', window.location.pathname);
+const chooseTreatment = (key) => {
+  treatment = findTreatment(key);
+  say('');
+  part('chosen-treatment').textContent = `${treatment.name}, ${treatment.price} zł`;
+  part('choice').hidden = true;
+  part('steps').hidden = false;
+  showPeople();
+  showOpenSlots();
 };
 
 const refreshAfterRefusal = async (reason) => {
   availability = await fetchAvailability();
-  wish.hour = null;
-  showDays();
-  showSummary();
-  say(MESSAGES[reason]);
-  part('steps').scrollIntoView();
+  showOpenSlots();
+  const slot = checked('godzina') ? ` Najbliższy wolny: ${slotText(checked('dzien'), checked('godzina')).toLowerCase()}.` : '';
+  say(MESSAGES[reason] + slot);
 };
 
 const submitBooking = async () => {
   const [day, hour] = [checked('dzien'), checked('godzina')];
-  const start = startsOnDay(availability.find((entry) => entry.day === day)).find((entry) => entry.hour === hour);
+  Object.assign(wish, { day, hour });
+  const { free } = availability.find((entry) => entry.day === day);
+  const { people } = startsOn(day, treatment, chosenPeople(), free).find((start) => start.hour === hour);
   try {
-    showConfirmation(await sendBooking({ treatment: fields.zabieg.value, person: start.people[0], day, hour }));
+    const booking = await sendBooking({ treatment: treatment.key, person: people[0], day, hour });
+    showConfirmation(booking, fields.imie.value.trim());
   } catch (error) {
     console.error('Booking refused', error);
-    if (error.code in MESSAGES && error.code !== 'failed') await refreshAfterRefusal(error.code);
+    if (error.code === 'taken' || error.code === 'invalid') await refreshAfterRefusal(error.code);
     else say(MESSAGES.failed);
   }
 };
 
-const fillTreatments = () => {
-  const groups = Map.groupBy(TREATMENTS, ({ group }) => group);
-  fields.zabieg.append(...[...groups].map(([label, treatments]) => {
-    const group = document.createElement('optgroup');
-    group.label = label;
-    group.append(...treatments.map(({ key, name, price }) => new Option(`${name}, ${price} zł`, key)));
-    return group;
-  }));
-  if (findTreatment(addressed.get('zabieg'))) fields.zabieg.value = addressed.get('zabieg');
-};
+part('treatments').addEventListener('click', (event) => {
+  const row = event.target.closest('button');
+  if (!row) return;
+  chooseTreatment(row.value);
+  part('change').focus({ preventScroll: true });
+  part('booking-panel').scrollIntoView({ behavior: 'instant' });
+});
+
+part('change').addEventListener('click', () => {
+  showTreatments();
+  part('treatments').querySelector('button').focus();
+});
 
 form.addEventListener('change', ({ target }) => {
   say('');
-  if (target.name === 'zabieg' && availability.length > 0) showTreatment();
-  if (target.name === 'osoba') showDays();
+  if (target.name === 'osoba') showOpenSlots();
   if (target.name === 'dzien') {
-    Object.assign(wish, { day: target.value, hour: null });
-    showHours();
+    wish.day = target.value;
+    const starts = startsOfTreatment(treatment, chosenPeople(), availability);
+    showSlot(starts, slotNearestToWish(starts));
+    form.querySelector('input[name="dzien"]:checked').focus();
   }
-  if (target.name === 'godzina') wish.hour = target.value;
-  showSummary();
+  if (target.name === 'godzina') {
+    Object.assign(wish, { day: checked('dzien'), hour: target.value });
+    showSummary();
+  }
 });
 
 form.addEventListener('submit', async (event) => {
@@ -175,8 +176,6 @@ form.addEventListener('submit', async (event) => {
 });
 
 const start = async () => {
-  fillTreatments();
-  form.hidden = false;
   try {
     availability = await fetchAvailability();
   } catch (error) {
@@ -186,8 +185,13 @@ const start = async () => {
   } finally {
     part('loading').hidden = true;
   }
-  if (!availability.some(({ day }) => day === wish.day)) Object.assign(wish, { day: null, hour: null });
-  showTreatment();
+  if (!availability.some(({ day }) => day === wish.day) || !hoursOn(wish.day).includes(wish.hour)) {
+    Object.assign(wish, { day: null, hour: null });
+  }
+  form.hidden = false;
+  if (wish.hour) showLight(wish.hour);
+  if (findTreatment(addressed.get('zabieg'))) chooseTreatment(addressed.get('zabieg'));
+  else showTreatments();
 };
 
 start();

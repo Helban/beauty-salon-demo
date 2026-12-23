@@ -72,3 +72,7 @@ export const describeDay = (day) => {
   }).format(toDate(day));
   return text.charAt(0).toUpperCase() + text.slice(1);
 };
+
+export const describeShortDay = (day) => new Intl.DateTimeFormat('pl-PL', {
+  weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC',
+}).format(toDate(day));

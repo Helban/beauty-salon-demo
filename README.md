@@ -1,88 +1,66 @@
-# Luméa — beauty salon website (demo)
+# Kosmetyka na Lipowej: a salon website with online booking (demo)
 
-A multi-page marketing site (6 subpages) for a fictional beauty salon, built to
-show how a premium salon/spa site looks and performs when it is hand-coded instead
-of assembled from a heavy WordPress theme. No framework, no build step, no page
-builder. Just semantic HTML, one CSS file, and ~160 lines of vanilla JS.
+A six-page site for a fictional beauty salon in Warsaw where a client books a visit herself:
+she picks a treatment, a person, a free day and an hour, and the slot is really gone for
+everybody else. The salon, the people and the prices are invented, and every page says so.
 
-**Live demo:** https://helban.github.io/beauty-salon-demo/
+**Live demo:** https://salon.helban.dev (in Polish)
 
-![Luméa beauty salon demo — homepage hero](preview.jpg)
+![First screen: the visitor picks an hour and sees the room in that light](preview.jpg)
 
-## Why it exists
+## What it shows
 
-Salon clients on freelancing platforms almost always ask for the same brief:
-modern WordPress site, 6 sections, strong technical SEO, fast loading, premium
-mobile-first look. This demo is the reference build for that brief. It covers
-every common requirement and ships with Core Web Vitals already in the green,
-which is usually the hardest part of those jobs to deliver on WordPress.
-
-## What it includes
-
-| Brief requirement | How it is covered here |
-|---|---|
-| 6 subpages | Strona główna, O nas, Usługi, Realizacje/Galeria, Blog, Kontakt, each its own URL, title, and meta description |
-| Slider | Hero image slider, auto-advance + dot controls, pauses on hover |
-| Contact form | Client-side validation, inline errors, focus management, accessible status message |
-| Google Maps | Embedded map, lazy-loaded so it does not block first paint |
-| Blog | Three article teaser cards with date, category, excerpt |
-| Technical SEO | Semantic headings, meta description, Open Graph, canonical, `JSON-LD` `BeautySalon` schema, `sitemap.xml`, `robots.txt` |
-| Performance / Core Web Vitals | LCP image preloaded with `fetchpriority`, every image has fixed dimensions (no layout shift), below-the-fold images lazy-loaded, fonts loaded with `display=swap` |
-| Premium responsive design | Mobile-first CSS, breakpoints at 560 / 620 / 760 / 820 / 920 / 980, Playfair Display + Inter, rose-gold and ivory palette |
-| Accessibility | Skip link, visible focus states, `aria` on nav and slider, labelled form fields, `prefers-reduced-motion` support, AA contrast |
+- **The first screen is the booking.** "O której przyjdziesz?" ("What time will you come?") sits
+  over a photo of the treatment room. Pick an evening hour and the lamp goes on.
+- **A slot cannot be booked twice.** Every taken slot is one row whose primary key is person, day
+  and hour, so of two simultaneous requests the database accepts exactly one.
+- **The calendar knows the salon.** Working days per person, Polish public holidays including the
+  movable ones, a shorter Saturday, an afternoon break, and treatments that need two slots in a row.
+- **No personal data.** Name and phone never leave the browser. The server stores the treatment,
+  the person, the day and the hour.
 
 ## Stack
 
-- HTML5, semantic and accessible
-- Modern CSS with custom properties, grid, `clamp()`, container max-width, no preprocessor
-- Vanilla JavaScript for the slider, lightbox, mobile menu, and form validation
-- Google Fonts (Playfair Display + Inter)
-- Demo photos hotlinked from Unsplash via their image CDN
+Hand-written HTML, one stylesheet and ES modules, no framework and no build step at deploy time.
+Cloudflare Pages serves `public/`; two Pages Functions and a D1 (SQLite) database keep the bookings.
 
-## Project structure
+## Run it locally
 
-```
-beauty-salon-demo/
-├── index.html        # homepage: hero + section teasers + structured data
-├── o-nas.html        # about
-├── uslugi.html       # services + pricing
-├── realizacje.html   # gallery + lightbox
-├── blog.html         # blog teasers
-├── kontakt.html      # contact form + map
-├── css/styles.css    # design tokens + components, mobile-first
-├── js/main.js        # slider, lightbox, nav, form validation (page-agnostic)
-├── favicon.svg
-├── robots.txt
-├── sitemap.xml
-└── README.md
-```
-
-## Run locally
-
-No build needed. Any static server works:
+Needs Node 22.
 
 ```bash
-python3 -m http.server 8000
-# then open http://localhost:8000
+npm ci
+npm run dev    # applies the database migration locally, serves http://localhost:8790
+npm test       # node:test: calendar, booking rules, API, agreement between the pages
+npm run lint
 ```
 
-## Deploy
+After changing `public/css/styles.css` or `partials/`, run `npm run sync`. It copies the stylesheet,
+the header and the footer into every page, so that the first paint needs a single request. A test
+fails when it was forgotten.
 
-Drag the folder onto Netlify Drop, or connect the repo to Vercel or GitHub
-Pages. It is fully static, so hosting is free on all three.
+## Directories
 
-## Notes for a real project
+| Path | Contents |
+|---|---|
+| `public/` | what is served: pages, styles, scripts, photos, fonts, `_headers` |
+| `functions/api/` | `GET /api/availability`, `POST /api/bookings` |
+| `src/` | server logic: storing a booking, sample occupancy |
+| `public/js/schedule.js`, `treatments.js`, `booking-rules.js` | working calendar, price list and booking rules, shared by the page and the server |
+| `migrations/` | database schema |
+| `partials/` | header and footer copied into the pages by `scripts/sync-pages.js` |
+| `test/` | tests |
 
-A production build for a paying salon would change two things:
+## Rules of the demo
 
-1. **Self-host the photos.** The demo hotlinks Unsplash so it looks real out of
-   the box. A real build serves the client's own photos, resized and converted
-   to WebP/AVIF, from the same domain. That pushes the Lighthouse performance
-   score higher still and removes the third-party dependency.
-2. **Wire the contact form to a real endpoint.** Right now the form validates
-   and confirms in the browser only. In production it posts to an email service
-   (Formspree, a serverless function, or the client's CRM/booking tool).
+- About a third of the slots is occupied from the start; an empty calendar would not look like a salon.
+- A booking is released after 48 hours, or earlier once 25 newer ones exist, so nobody can fill the
+  calendar for good.
+- Booking opens with the next working day and covers twelve of them.
+- Not built, because a demo has nobody to notify: text messages, cancelling a visit, a calendar
+  view for the staff.
 
-If the client specifically needs WordPress for self-service editing, the same
-design, sections, and performance budget map onto a lightweight block theme. The
-markup and CSS here are the design source of truth either way.
+## Photos
+
+The room, the manicure table and the trolley are generated images. Photos of treatments come from
+[Unsplash](https://unsplash.com/license).

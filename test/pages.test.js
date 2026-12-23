@@ -43,7 +43,7 @@ for (const page of PAGES) {
 
   test(`${page} says that it is a demo and has one main heading`, () => {
     const markup = read(`${page}.html`);
-    assert.match(markup, /To strona demonstracyjna\. Salon nie istnieje/);
+    assert.match(markup, /To demo\. Salon nie istnieje, a&nbsp;umówiona wizyta nie trafia do żadnego gabinetu\./);
     assert.equal(markup.match(/<h1/g).length, 1);
   });
 }

@@ -44,7 +44,7 @@ h3 { font-size: 1.625rem; line-height: 1.2; }
 /* Header, lying on the opening photo */
 .site-header { position: absolute; z-index: 2; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 2rem; padding: 1.5rem var(--edge); }
 .brand { font: 500 1.7rem/1.05 var(--serif); text-decoration: none; }
-.menu-button { padding: .75rem 0 .75rem 1rem; border: 0; background: none; color: inherit; font: 700 1.0625rem/1 var(--sans); cursor: pointer; }
+.menu-button { min-height: 2.75rem; padding: .75rem 0 .75rem 1rem; border: 0; background: none; color: inherit; font: 700 1.0625rem/1 var(--sans); cursor: pointer; }
 .site-nav { position: fixed; inset: 0 0 auto; width: 100%; max-width: none; padding: 1.25rem var(--edge) 2rem; border: 0; background: var(--shade); color: var(--linen); }
 .site-nav::backdrop { background: #1f100db3; }
 .site-nav a { display: block; padding: .7rem 0; font: 500 1.75rem/1.2 var(--serif); text-decoration: none; }
@@ -99,7 +99,8 @@ h3 { font-size: 1.625rem; line-height: 1.2; }
 .price-book:focus-visible::after { outline: 3px solid; outline-offset: -1px; }
 .price-list li:hover { background: #dfebe4; }
 .price-list li:hover .price-book { text-decoration-thickness: 2px; }
-.prices-more { margin-top: 2.25rem; }
+.prices-more { margin-top: 1.75rem; }
+.prices-more a, .articles article a { display: inline-block; padding: .55rem 0; }
 
 /* Who works when */
 .people { background: var(--plaster); }
@@ -125,11 +126,23 @@ h3 { font-size: 1.625rem; line-height: 1.2; }
 .booking h1 { font-size: clamp(2.75rem, 6vw, 5.25rem); line-height: 1.02; letter-spacing: -.025em; }
 /* Sticky: the reason of a refusal shows next to the button at the bottom of a long form. */
 .booking-message { position: sticky; top: .5rem; z-index: 2; min-height: 1.6em; margin-top: 1rem; font-weight: 700; }
-.booking-message:not(:empty) { padding: .85rem 1.1rem; border-radius: 3px; background: var(--linen); color: var(--shade); }
+.booking-message:not(:empty) { margin-block: 1rem; padding: .85rem 1.1rem; box-shadow: 0 0 0 .5rem var(--plaster); border-radius: 3px; background: var(--linen); color: var(--shade); }
 .field { display: block; font-weight: 700; }
 .field input { display: block; width: 100%; padding: .65rem 0; border: 0; border-bottom: 2px solid #a98075; border-radius: 0; background: none; color: inherit; font: 500 1.125rem/1.3 var(--sans); }
-.booking .day-picker select { border-color: #a98075; }
-[data-steps] { scroll-margin-top: 5.5rem; }
+.booking-wish { margin-top: 1rem; font: 500 1.5rem/1.3 var(--serif); }
+.booking-wish:empty { display: none; }
+.choice-title { margin-top: .35rem; font-size: 1.5rem; letter-spacing: 0; }
+.choice-list section { margin-top: 1.75rem; }
+.choice-list h3 { margin-bottom: .4rem; font: 700 1rem/1.5 var(--sans); }
+.choice-list button { display: grid; grid-template-columns: 1fr auto; gap: .1rem 1rem; width: 100%; padding: .75rem 0; border: 0; border-top: 1px solid #a9807566; background: none; color: inherit; font: 500 1.0625rem/1.5 var(--sans); text-align: left; cursor: pointer; }
+.choice-list button:hover { background: #4a2c27; }
+.choice-opening { grid-column: 1 / -1; color: #dcc5ba; }
+.fits-wish .choice-opening { color: #9fd6bd; font-weight: 700; }
+.chosen-treatment { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1.5rem; margin-top: .5rem; padding-bottom: .35rem; border-bottom: 2px solid #a98075; font-size: 1.125rem; }
+.text-button { min-height: 2.75rem; padding: 0; border: 0; background: none; color: inherit; font: 500 1.0625rem/1.3 var(--sans); text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+.people-note { margin-top: .75rem; }
+.day-proof { grid-template-columns: repeat(4, 1fr); }
+.day-proof .is-taken { text-decoration: line-through; }
 .step { min-width: 0; margin-top: 2.25rem; padding: 0; border: 0; }
 .step legend { margin-bottom: .75rem; padding: 0; font: 500 1.375rem/1.25 var(--serif); }
 .booking .hours { min-height: 0; }
@@ -151,6 +164,10 @@ h3 { font-size: 1.625rem; line-height: 1.2; }
 .confirmation p { max-width: 36rem; margin-top: 1.25rem; }
 .confirmation .button { margin-top: 2rem; }
 .booking-room { display: none; }
+/* Phones have no space for the room beside the form, but it closes the confirmation. */
+.confirmation:not([hidden]) + .booking-room { position: relative; display: block; height: 72vw; margin-top: 2.5rem; overflow: hidden; }
+.booking-room .room { height: 100%; }
+.booking-room .room::after { content: none; }
 
 /* Sub-pages */
 .page-head { position: relative; padding: 9rem var(--edge) 3.5rem; background: var(--tile-dark); }
@@ -170,7 +187,7 @@ h3 { font-size: 1.625rem; line-height: 1.2; }
 .price-about { grid-column: 1 / -1; max-width: 36rem; margin-top: .2rem; }
 .treatment-group .price-list { margin-top: 1.5rem; }
 
-.gallery { columns: 2; column-gap: .75rem; padding: 0 var(--edge); background: var(--plaster); }
+.gallery { columns: 2; column-gap: .75rem; padding: 0 var(--edge) var(--band); background: var(--plaster); }
 .gallery li { break-inside: avoid; padding-bottom: .75rem; }
 .gallery a { display: block; }
 .gallery img { width: 100%; }
@@ -196,7 +213,7 @@ html:has(.photo-viewer[open]) { overflow: hidden; }
 
 .articles { padding: var(--band) var(--edge); background: var(--glaze); color: var(--tile-dark); }
 .article-list li + li { margin-top: .25rem; }
-.article-list a { display: inline-block; padding: .4rem 0; font-weight: 700; }
+.article-list a { display: inline-block; padding: .55rem 0; font-weight: 700; }
 .articles article { max-width: 40rem; padding-top: 4rem; }
 .articles article p { margin-top: 1rem; font-size: 1.125rem; line-height: 1.65; }
 .articles h2 { font-size: clamp(2rem, 3.2vw, 2.75rem); }
@@ -205,9 +222,9 @@ html:has(.photo-viewer[open]) { overflow: hidden; }
 .site-footer { padding: 3.5rem var(--edge) 2rem; background: var(--shade); }
 .footer-columns { display: grid; gap: 2rem; }
 .footer-columns .brand { display: inline-block; }
-.footer-columns li + li { margin-top: .35rem; }
-.footer-columns a:not(.brand) { display: inline-block; padding: .3rem 0; }
-.footer-note { max-width: 46rem; margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid #f3e6dc33; }
+.footer-columns li:not(:has(a)) + li { margin-top: .35rem; }
+.footer-columns a:not(.brand) { display: inline-block; padding: .55rem 0; }
+.footer-note { max-width: 42rem; margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid #f3e6dc33; }
 
 @media (min-width: 60rem) {
   .hero { min-height: max(calc(100svh - 2.4rem), 43rem); }
@@ -239,10 +256,12 @@ html:has(.photo-viewer[open]) { overflow: hidden; }
   .visit { display: grid; grid-template-columns: 7fr 5fr; gap: 0 clamp(2.5rem, 7vw, 7rem); align-items: center; }
   .visit-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 2.5rem; margin-top: 2.5rem; }
   .visit-facts dt { margin-top: 0; }
+  .visit-wide { display: block; }
+  .visit-wide .visit-facts { grid-template-columns: repeat(4, 1fr); }
   .visit-photo { margin: 0; }
 
   .booking { display: grid; grid-template-columns: minmax(0, 34rem) minmax(0, 1fr); gap: 0 clamp(2.5rem, 7vw, 7rem); padding-top: 11rem; }
-  .booking-room { position: sticky; top: 2rem; display: block; height: min(46rem, 100svh - 4rem); overflow: hidden; }
+  .booking-room, .confirmation:not([hidden]) + .booking-room { position: sticky; top: 2rem; display: block; height: min(46rem, 100svh - 4rem); margin-top: 0; overflow: hidden; }
   .booking-room .room img { object-position: 74% 60%; }
   .contact-fields { grid-template-columns: 1fr 1fr; }
 
@@ -285,7 +304,7 @@ html:has(.photo-viewer[open]) { overflow: hidden; }
 
 @media (min-width: 40rem) and (max-width: 59.99rem) {
   .hero { min-height: calc(100svh - 2.4rem); }
-  .room { height: 58%; }
+  .room { height: 66%; }
   .hero-booking { width: calc(36rem + var(--edge)); padding-right: 0; padding-bottom: 3rem; }
   .prices-photo img, .people-photo img { aspect-ratio: 16 / 9; }
 }

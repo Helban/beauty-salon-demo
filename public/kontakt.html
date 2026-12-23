@@ -68,7 +68,7 @@ h3 { font-size: 1.625rem; line-height: 1.2; }
 /* Header, lying on the opening photo */
 .site-header { position: absolute; z-index: 2; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 2rem; padding: 1.5rem var(--edge); }
 .brand { font: 500 1.7rem/1.05 var(--serif); text-decoration: none; }
-.menu-button { padding: .75rem 0 .75rem 1rem; border: 0; background: none; color: inherit; font: 700 1.0625rem/1 var(--sans); cursor: pointer; }
+.menu-button { min-height: 2.75rem; padding: .75rem 0 .75rem 1rem; border: 0; background: none; color: inherit; font: 700 1.0625rem/1 var(--sans); cursor: pointer; }
 .site-nav { position: fixed; inset: 0 0 auto; width: 100%; max-width: none; padding: 1.25rem var(--edge) 2rem; border: 0; background: var(--shade); color: var(--linen); }
 .site-nav::backdrop { background: #1f100db3; }
 .site-nav a { display: block; padding: .7rem 0; font: 500 1.75rem/1.2 var(--serif); text-decoration: none; }
@@ -123,7 +123,8 @@ h3 { font-size: 1.625rem; line-height: 1.2; }
 .price-book:focus-visible::after { outline: 3px solid; outline-offset: -1px; }
 .price-list li:hover { background: #dfebe4; }
 .price-list li:hover .price-book { text-decoration-thickness: 2px; }
-.prices-more { margin-top: 2.25rem; }
+.prices-more { margin-top: 1.75rem; }
+.prices-more a, .articles article a { display: inline-block; padding: .55rem 0; }
 
 /* Who works when */
 .people { background: var(--plaster); }
@@ -149,11 +150,23 @@ h3 { font-size: 1.625rem; line-height: 1.2; }
 .booking h1 { font-size: clamp(2.75rem, 6vw, 5.25rem); line-height: 1.02; letter-spacing: -.025em; }
 /* Sticky: the reason of a refusal shows next to the button at the bottom of a long form. */
 .booking-message { position: sticky; top: .5rem; z-index: 2; min-height: 1.6em; margin-top: 1rem; font-weight: 700; }
-.booking-message:not(:empty) { padding: .85rem 1.1rem; border-radius: 3px; background: var(--linen); color: var(--shade); }
+.booking-message:not(:empty) { margin-block: 1rem; padding: .85rem 1.1rem; box-shadow: 0 0 0 .5rem var(--plaster); border-radius: 3px; background: var(--linen); color: var(--shade); }
 .field { display: block; font-weight: 700; }
 .field input { display: block; width: 100%; padding: .65rem 0; border: 0; border-bottom: 2px solid #a98075; border-radius: 0; background: none; color: inherit; font: 500 1.125rem/1.3 var(--sans); }
-.booking .day-picker select { border-color: #a98075; }
-[data-steps] { scroll-margin-top: 5.5rem; }
+.booking-wish { margin-top: 1rem; font: 500 1.5rem/1.3 var(--serif); }
+.booking-wish:empty { display: none; }
+.choice-title { margin-top: .35rem; font-size: 1.5rem; letter-spacing: 0; }
+.choice-list section { margin-top: 1.75rem; }
+.choice-list h3 { margin-bottom: .4rem; font: 700 1rem/1.5 var(--sans); }
+.choice-list button { display: grid; grid-template-columns: 1fr auto; gap: .1rem 1rem; width: 100%; padding: .75rem 0; border: 0; border-top: 1px solid #a9807566; background: none; color: inherit; font: 500 1.0625rem/1.5 var(--sans); text-align: left; cursor: pointer; }
+.choice-list button:hover { background: #4a2c27; }
+.choice-opening { grid-column: 1 / -1; color: #dcc5ba; }
+.fits-wish .choice-opening { color: #9fd6bd; font-weight: 700; }
+.chosen-treatment { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1.5rem; margin-top: .5rem; padding-bottom: .35rem; border-bottom: 2px solid #a98075; font-size: 1.125rem; }
+.text-button { min-height: 2.75rem; padding: 0; border: 0; background: none; color: inherit; font: 500 1.0625rem/1.3 var(--sans); text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+.people-note { margin-top: .75rem; }
+.day-proof { grid-template-columns: repeat(4, 1fr); }
+.day-proof .is-taken { text-decoration: line-through; }
 .step { min-width: 0; margin-top: 2.25rem; padding: 0; border: 0; }
 .step legend { margin-bottom: .75rem; padding: 0; font: 500 1.375rem/1.25 var(--serif); }
 .booking .hours { min-height: 0; }
@@ -175,6 +188,10 @@ h3 { font-size: 1.625rem; line-height: 1.2; }
 .confirmation p { max-width: 36rem; margin-top: 1.25rem; }
 .confirmation .button { margin-top: 2rem; }
 .booking-room { display: none; }
+/* Phones have no space for the room beside the form, but it closes the confirmation. */
+.confirmation:not([hidden]) + .booking-room { position: relative; display: block; height: 72vw; margin-top: 2.5rem; overflow: hidden; }
+.booking-room .room { height: 100%; }
+.booking-room .room::after { content: none; }
 
 /* Sub-pages */
 .page-head { position: relative; padding: 9rem var(--edge) 3.5rem; background: var(--tile-dark); }
@@ -194,7 +211,7 @@ h3 { font-size: 1.625rem; line-height: 1.2; }
 .price-about { grid-column: 1 / -1; max-width: 36rem; margin-top: .2rem; }
 .treatment-group .price-list { margin-top: 1.5rem; }
 
-.gallery { columns: 2; column-gap: .75rem; padding: 0 var(--edge); background: var(--plaster); }
+.gallery { columns: 2; column-gap: .75rem; padding: 0 var(--edge) var(--band); background: var(--plaster); }
 .gallery li { break-inside: avoid; padding-bottom: .75rem; }
 .gallery a { display: block; }
 .gallery img { width: 100%; }
@@ -220,7 +237,7 @@ html:has(.photo-viewer[open]) { overflow: hidden; }
 
 .articles { padding: var(--band) var(--edge); background: var(--glaze); color: var(--tile-dark); }
 .article-list li + li { margin-top: .25rem; }
-.article-list a { display: inline-block; padding: .4rem 0; font-weight: 700; }
+.article-list a { display: inline-block; padding: .55rem 0; font-weight: 700; }
 .articles article { max-width: 40rem; padding-top: 4rem; }
 .articles article p { margin-top: 1rem; font-size: 1.125rem; line-height: 1.65; }
 .articles h2 { font-size: clamp(2rem, 3.2vw, 2.75rem); }
@@ -229,9 +246,9 @@ html:has(.photo-viewer[open]) { overflow: hidden; }
 .site-footer { padding: 3.5rem var(--edge) 2rem; background: var(--shade); }
 .footer-columns { display: grid; gap: 2rem; }
 .footer-columns .brand { display: inline-block; }
-.footer-columns li + li { margin-top: .35rem; }
-.footer-columns a:not(.brand) { display: inline-block; padding: .3rem 0; }
-.footer-note { max-width: 46rem; margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid #f3e6dc33; }
+.footer-columns li:not(:has(a)) + li { margin-top: .35rem; }
+.footer-columns a:not(.brand) { display: inline-block; padding: .55rem 0; }
+.footer-note { max-width: 42rem; margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid #f3e6dc33; }
 
 @media (min-width: 60rem) {
   .hero { min-height: max(calc(100svh - 2.4rem), 43rem); }
@@ -263,10 +280,12 @@ html:has(.photo-viewer[open]) { overflow: hidden; }
   .visit { display: grid; grid-template-columns: 7fr 5fr; gap: 0 clamp(2.5rem, 7vw, 7rem); align-items: center; }
   .visit-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 2.5rem; margin-top: 2.5rem; }
   .visit-facts dt { margin-top: 0; }
+  .visit-wide { display: block; }
+  .visit-wide .visit-facts { grid-template-columns: repeat(4, 1fr); }
   .visit-photo { margin: 0; }
 
   .booking { display: grid; grid-template-columns: minmax(0, 34rem) minmax(0, 1fr); gap: 0 clamp(2.5rem, 7vw, 7rem); padding-top: 11rem; }
-  .booking-room { position: sticky; top: 2rem; display: block; height: min(46rem, 100svh - 4rem); overflow: hidden; }
+  .booking-room, .confirmation:not([hidden]) + .booking-room { position: sticky; top: 2rem; display: block; height: min(46rem, 100svh - 4rem); margin-top: 0; overflow: hidden; }
   .booking-room .room img { object-position: 74% 60%; }
   .contact-fields { grid-template-columns: 1fr 1fr; }
 
@@ -309,7 +328,7 @@ html:has(.photo-viewer[open]) { overflow: hidden; }
 
 @media (min-width: 40rem) and (max-width: 59.99rem) {
   .hero { min-height: calc(100svh - 2.4rem); }
-  .room { height: 58%; }
+  .room { height: 66%; }
   .hero-booking { width: calc(36rem + var(--edge)); padding-right: 0; padding-bottom: 3rem; }
   .prices-photo img, .people-photo img { aspect-ratio: 16 / 9; }
 }
@@ -334,7 +353,7 @@ html:has(.photo-viewer[open]) { overflow: hidden; }
 </head>
 <body>
   <a class="skip-link" href="#tresc">Przejdź do treści</a>
-  <p class="demo-note">To strona demonstracyjna. Salon nie istnieje, a&nbsp;umówiona wizyta nigdzie nie trafia.</p>
+  <p class="demo-note">To demo. Salon nie istnieje, a&nbsp;umówiona wizyta nie trafia do żadnego gabinetu.</p>
 
   <header class="site-header">
     <a class="brand" href="/">Kosmetyka<br>na Lipowej</a>
@@ -345,7 +364,8 @@ html:has(.photo-viewer[open]) { overflow: hidden; }
       <a href="/realizacje">Realizacje</a>
       <a href="/o-nas">O nas</a>
       <a href="/blog">Blog</a>
-      <a href="/kontakt" aria-current="page">Kontakt</a>
+      <a href="/kontakt#dojazd">Kontakt</a>
+      <a href="/kontakt" aria-current="page">Umów wizytę</a>
     </nav>
   </header>
 
@@ -355,32 +375,43 @@ html:has(.photo-viewer[open]) { overflow: hidden; }
         <h1>Umów wizytę</h1>
         <p class="booking-message" data-message role="status"></p>
         <noscript><p>Rezerwacja przez internet działa tylko z&nbsp;włączonym JavaScriptem. Bez niego umów się telefonicznie.</p></noscript>
-        <form class="booking-form" data-booking autocomplete="off" hidden>
-          <label class="field">Zabieg
-            <span class="day-picker"><select name="zabieg" required><option value="">Wybierz z&nbsp;listy</option></select></span>
-          </label>
-          <p class="step" data-loading role="status">Sprawdzam wolne terminy…</p>
+        <p class="step" data-loading role="status">Sprawdzam wolne terminy…</p>
+        <form class="booking-form" data-booking hidden>
+          <div data-choice hidden>
+            <p class="booking-wish" data-wish></p>
+            <h2 class="choice-title">Na jaki zabieg?</h2>
+            <div class="choice-list" data-treatments></div>
+          </div>
           <div data-steps hidden>
-            <fieldset class="step"><legend>U&nbsp;kogo</legend><div class="hours people-choice" data-people></div></fieldset>
-            <fieldset class="step"><legend>Dzień</legend>
-              <div class="weekdays" aria-hidden="true"><span>pon.</span><span>wt.</span><span>śr.</span><span>czw.</span><span>pt.</span><span>sob.</span></div>
-              <div class="hours calendar" data-days></div>
+            <p class="chosen-treatment"><b data-chosen-treatment></b> <button class="text-button" type="button" data-change>Zmień zabieg</button></p>
+            <fieldset class="step"><legend>U&nbsp;kogo</legend><div class="hours people-choice" data-people></div>
+              <p class="people-note" data-people-note></p>
             </fieldset>
-            <fieldset class="step" data-hours-step hidden><legend>Godzina</legend><div class="hours" data-hours></div></fieldset>
-            <div class="step contact-fields">
-              <label class="field">Imię <input name="imie" autocomplete="given-name" required maxlength="60" pattern=".*\S.*\S.*" title="Co najmniej dwie litery"></label>
-              <label class="field">Telefon <input name="telefon" type="tel" autocomplete="tel" inputmode="tel" required pattern="(?:[ \-]*[0-9+]){9,15}[ \-]*" title="Co najmniej dziewięć cyfr"></label>
+            <div data-slots>
+              <fieldset class="step"><legend>Dzień</legend>
+                <div class="weekdays" aria-hidden="true"><span>pon.</span><span>wt.</span><span>śr.</span><span>czw.</span><span>pt.</span><span>sob.</span></div>
+                <div class="hours calendar" data-days></div>
+              </fieldset>
+              <fieldset class="step"><legend>Godzina</legend><div class="hours" data-hours></div></fieldset>
+              <div class="step contact-fields">
+                <label class="field">Imię <input name="imie" autocomplete="given-name" required maxlength="60" pattern=".*\S.*\S.*" title="Co najmniej dwie litery"></label>
+                <label class="field">Telefon <input name="telefon" type="tel" autocomplete="tel" inputmode="tel" required pattern="(?:[ \-]*[0-9+]){9,15}[ \-]*" title="Co najmniej dziewięć cyfr"></label>
+              </div>
+              <p class="booking-privacy">To demo: imię i&nbsp;telefon zostają w&nbsp;Twojej przeglądarce. Na serwer trafia sam termin i&nbsp;po dwóch dniach od rezerwacji znowu jest wolny.</p>
+              <p class="booking-summary"><b data-summary-time></b><span data-summary-treatment></span></p>
+              <button class="button" name="wyslij" type="submit">Umów wizytę</button>
             </div>
-            <p class="booking-privacy">To demo: imię i&nbsp;telefon zostają w&nbsp;Twojej przeglądarce. Na serwer trafia sam termin i&nbsp;po dwóch dniach od rezerwacji znowu jest wolny.</p>
-            <p class="booking-summary"><b data-summary-time></b><span data-summary-treatment></span></p>
-            <button class="button" name="wyslij" type="submit">Umów wizytę</button>
           </div>
         </form>
       </div>
       <div class="confirmation" data-confirmation hidden>
         <h2 tabindex="-1">Wizyta umówiona</h2>
         <p class="booking-summary"><b data-confirmed-time></b><span data-confirmed-visit></span></p>
-        <p><span data-confirmed-name></span>, w&nbsp;prawdziwym gabinecie dostałabyś teraz SMS z&nbsp;potwierdzeniem. To demo, więc nikt na Ciebie nie czeka, ale termin naprawdę zniknął z&nbsp;kalendarza: odśwież stronę i&nbsp;sprawdź.</p>
+        <div data-proof hidden>
+          <p>Ten dzień <span data-proof-person></span> widzi teraz następna klientka:</p>
+          <ul class="week day-proof" data-proof-hours></ul>
+        </div>
+        <p><span data-confirmed-name></span>, w&nbsp;prawdziwym gabinecie dostałabyś teraz potwierdzenie. To demo, więc nikt na Ciebie nie czeka.</p>
         <a class="button" href="/kontakt">Umów kolejną wizytę</a>
       </div>
       <div class="booking-room">
@@ -398,7 +429,7 @@ html:has(.photo-viewer[open]) { overflow: hidden; }
         </picture>
       </div>
     </section>
-    <section class="visit">
+    <section class="visit visit-wide" id="dojazd">
       <div>
         <h2>Jak nas znaleźć</h2>
         <dl class="visit-facts">
@@ -427,7 +458,8 @@ html:has(.photo-viewer[open]) { overflow: hidden; }
         <li><a href="/realizacje">Realizacje</a></li>
         <li><a href="/o-nas">O nas</a></li>
         <li><a href="/blog">Blog</a></li>
-        <li><a href="/kontakt">Kontakt</a></li>
+        <li><a href="/kontakt#dojazd">Kontakt</a></li>
+        <li><a href="/kontakt">Umów wizytę</a></li>
       </ul>
     </div>
     <p class="footer-note">Gabinet, osoby i ceny są wymyślone, a&nbsp;wnętrze to obraz wygenerowany na potrzeby tego dema. Zdjęcia zabiegów pochodzą z&nbsp;Unsplash. Projekt i wykonanie: <a href="https://helban.dev">helban.dev</a>.</p>

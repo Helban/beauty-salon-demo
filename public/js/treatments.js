@@ -4,8 +4,8 @@ export const SLOT_MINUTES = 75;
 const CLEANING_MINUTES = 15;
 
 export const PEOPLE = {
-  iga: { name: 'Iga', at: 'u Igi' },
-  marta: { name: 'Marta', at: 'u Marty' },
+  iga: { name: 'Iga', at: 'u Igi', days: 'w poniedziałki, wtorki, czwartki i piątki' },
+  marta: { name: 'Marta', at: 'u Marty', days: 'od wtorku do soboty' },
 };
 
 const IGA = ['iga'];
