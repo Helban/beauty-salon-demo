@@ -38,10 +38,17 @@ const check = (name, value) => {
 const chosenPeople = () => (checked('osoba') === ANYONE ? treatment.people : [checked('osoba')]);
 const slotText = (day, hour) => `${describeDay(day)}, ${hour}`;
 
+// With "Bez różnicy" the first free person takes the visit; the page names her before the booking,
+// because the hour may stay open for the other one.
+const personFor = (day, hour) => {
+  const { free } = availability.find((entry) => entry.day === day);
+  return startsOn(day, treatment, chosenPeople(), free).find((start) => start.hour === hour).people[0];
+};
+
 const showSummary = () => {
   const [day, hour] = [checked('dzien'), checked('godzina')];
   part('summary-time').textContent = slotText(day, hour);
-  part('summary-treatment').textContent = `${treatment.name}, ${treatment.minutes} min, ${treatment.price} zł`;
+  part('summary-treatment').textContent = `${treatment.name} ${PEOPLE[personFor(day, hour)].at}, ${treatment.minutes} min, ${treatment.price} zł`;
   showLight(hour);
 };
 
@@ -121,10 +128,8 @@ const refreshAfterRefusal = async (reason) => {
 const submitBooking = async () => {
   const [day, hour] = [checked('dzien'), checked('godzina')];
   Object.assign(wish, { day, hour });
-  const { free } = availability.find((entry) => entry.day === day);
-  const { people } = startsOn(day, treatment, chosenPeople(), free).find((start) => start.hour === hour);
   try {
-    const booking = await sendBooking({ treatment: treatment.key, person: people[0], day, hour });
+    const booking = await sendBooking({ treatment: treatment.key, person: personFor(day, hour), day, hour });
     showConfirmation(booking, fields.imie.value.trim());
   } catch (error) {
     console.error('Booking refused', error);

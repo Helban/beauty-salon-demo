@@ -33,7 +33,8 @@ const createRow = (treatment, availability, wish) => {
 
 // Rows grouped as in the price list; each says when the treatment can be had.
 export const createTreatmentList = (availability, wish) => (
-  [...Map.groupBy(TREATMENTS, ({ group }) => group)].map(([title, treatments]) => {
+  [...new Set(TREATMENTS.map(({ group }) => group))].map((title) => {
+    const treatments = TREATMENTS.filter(({ group }) => group === title);
     const group = document.createElement('section');
     const heading = document.createElement('h3');
     heading.textContent = title;

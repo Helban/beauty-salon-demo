@@ -45,6 +45,8 @@ for (const page of PAGES) {
     const markup = read(`${page}.html`);
     assert.match(markup, /To demo\. Salon nie istnieje, a&nbsp;umówiona wizyta nie trafia do żadnego gabinetu\./);
     assert.equal(markup.match(/<h1/g).length, 1);
+    const summaries = markup.match(/<meta (?:name="description"|property="og:description") content="[^"]*demonstracyjn/g);
+    assert.equal(summaries?.length ?? 0, page === '404' ? 0 : 2);
   });
 }
 
