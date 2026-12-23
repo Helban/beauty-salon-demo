@@ -5,5 +5,13 @@
   "compatibility_date": "2026-06-25",
   "d1_databases": [
     { "binding": "DB", "database_name": "salon-bookings", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
-  ]
+  ],
+  // Previews of branches write to their own database, never to the one behind the live site.
+  "env": {
+    "preview": {
+      "d1_databases": [
+        { "binding": "DB", "database_name": "salon-bookings-preview", "database_id": "e86c8852-a049-4c26-a8ab-d1d996b41f13", "migrations_dir": "migrations" }
+      ]
+    }
+  }
 }
