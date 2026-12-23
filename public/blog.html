@@ -28,7 +28,6 @@
 /* Every colour is taken from the room in the opening photo. */
 :root {
   --tile-dark: #0f2a20;
-  --tile: #205a45;
   --tile-shine: #3d8468;
   --glaze: #cfe0d6;
   --plaster: #3a211d;
@@ -143,55 +142,6 @@ h3 { font-size: 1.625rem; line-height: 1.2; }
 .visit-photo { margin-top: 2.5rem; }
 .visit .button { margin-top: 2.25rem; }
 
-/* Booking */
-/* As tall as the screen from the start, so that nothing visible moves when the hours arrive. */
-.booking { min-height: 100svh; padding: 8.5rem var(--edge) var(--band); background: var(--plaster); }
-.booking h1 { font-size: clamp(2.75rem, 6vw, 5.25rem); line-height: 1.02; letter-spacing: -.025em; }
-/* Sticky: the reason of a refusal shows next to the button at the bottom of a long form. */
-.booking-message { position: sticky; top: .5rem; z-index: 2; min-height: 1.6em; margin-top: 1rem; font-weight: 700; }
-.booking-message:not(:empty) { margin-block: 1rem; padding: .85rem 1.1rem; box-shadow: 0 0 0 .5rem var(--plaster); border-radius: 3px; background: var(--linen); color: var(--shade); }
-.field { display: block; font-weight: 700; }
-.field input { display: block; width: 100%; padding: .65rem 0; border: 0; border-bottom: 2px solid #a98075; border-radius: 0; background: none; color: inherit; font: 500 1.125rem/1.3 var(--sans); }
-.booking-wish { margin-top: 1rem; font: 500 1.5rem/1.3 var(--serif); }
-.booking-wish:empty { display: none; }
-.choice-title { margin-top: .35rem; font-size: 1.5rem; letter-spacing: 0; }
-.choice-list section { margin-top: 1.75rem; }
-.choice-list h3 { margin-bottom: .4rem; font: 700 1rem/1.5 var(--sans); }
-.choice-list button { display: grid; grid-template-columns: 1fr auto; gap: .1rem 1rem; width: 100%; padding: .75rem 0; border: 0; border-top: 1px solid #a9807566; background: none; color: inherit; font: 500 1.0625rem/1.5 var(--sans); text-align: left; cursor: pointer; }
-.choice-list button:hover { background: #4a2c27; }
-.choice-opening { grid-column: 1 / -1; color: #dcc5ba; }
-.fits-wish .choice-opening { color: #9fd6bd; font-weight: 700; }
-.chosen-treatment { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1.5rem; margin-top: .5rem; padding-bottom: .35rem; border-bottom: 2px solid #a98075; font-size: 1.125rem; }
-.text-button { min-height: 2.75rem; padding: 0; border: 0; background: none; color: inherit; font: 500 1.0625rem/1.3 var(--sans); text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
-.people-note { margin-top: .75rem; }
-.day-proof { grid-template-columns: repeat(4, 1fr); }
-.day-proof .is-taken { text-decoration: line-through; }
-.step { min-width: 0; margin-top: 2.25rem; padding: 0; border: 0; }
-.step legend { margin-bottom: .75rem; padding: 0; font: 500 1.375rem/1.25 var(--serif); }
-.booking .hours { min-height: 0; }
-.people-choice { grid-template-columns: repeat(3, 1fr); }
-.weekdays, .calendar { grid-template-columns: repeat(6, 1fr); }
-.weekdays { display: grid; gap: 5px; margin-bottom: .4rem; font-size: .9375rem; text-align: center; }
-.calendar { grid-auto-rows: 3.75rem; }
-.calendar label > span { line-height: 1.15; text-align: center; }
-.calendar b { display: block; }
-.calendar small { display: block; font-size: .875rem; font-weight: 500; }
-.booking .hours :disabled + span { background: #2b1714; color: #b39a91; }
-.calendar :disabled + span { text-decoration: none; }
-.contact-fields { display: grid; gap: 1.5rem; }
-.booking-privacy { margin-top: 1.25rem; }
-.booking-summary { min-height: 3.2em; margin-top: 1.5rem; }
-.booking-summary b { display: block; font: 500 1.5rem/1.25 var(--serif); }
-.booking-form .button { width: 100%; margin-top: 1rem; }
-.button:disabled { opacity: .6; cursor: progress; }
-.confirmation p { max-width: 36rem; margin-top: 1.25rem; }
-.confirmation .button { margin-top: 2rem; }
-.booking-room { display: none; }
-/* Phones have no space for the room beside the form, but it closes the confirmation. */
-.confirmation:not([hidden]) + .booking-room { position: relative; display: block; height: 72vw; margin-top: 2.5rem; overflow: hidden; }
-.booking-room .room { height: 100%; }
-.booking-room .room::after { content: none; }
-
 /* Sub-pages */
 .page-head { position: relative; padding: 9rem var(--edge) 3.5rem; background: var(--tile-dark); }
 .page-head-plaster { background: var(--plaster); }
@@ -283,10 +233,6 @@ html:has(.photo-viewer[open]) { overflow: hidden; }
   .visit-wide .visit-facts { grid-template-columns: repeat(4, 1fr); }
   .visit-photo { margin: 0; }
 
-  .booking { display: grid; grid-template-columns: minmax(0, 34rem) minmax(0, 1fr); gap: 0 clamp(2.5rem, 7vw, 7rem); padding-top: 11rem; }
-  .booking-room, .confirmation:not([hidden]) + .booking-room { position: sticky; top: 2rem; display: block; height: min(46rem, 100svh - 4rem); margin-top: 0; overflow: hidden; }
-  .booking-room .room img { object-position: 74% 60%; }
-  .contact-fields { grid-template-columns: 1fr 1fr; }
 
   .page-head { padding: 11rem var(--edge) 5rem; }
   .treatments { padding-top: 2rem; }

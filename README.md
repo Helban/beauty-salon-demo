@@ -35,8 +35,8 @@ npm test       # node:test: calendar, booking rules, API, agreement between the 
 npm run lint
 ```
 
-After changing `public/css/styles.css` or `partials/`, run `npm run sync`. It copies the stylesheet,
-the header and the footer into every page, so that the first paint needs a single request. A test
+After changing `public/css/` or `partials/`, run `npm run sync`. It copies the styles, the header
+and the footer into every page, so that the first paint needs a single request. A test
 fails when it was forgotten.
 
 ## Directories
