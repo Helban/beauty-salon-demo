@@ -143,7 +143,8 @@ h3 { font-size: 1.625rem; line-height: 1.2; }
 .visit .button { margin-top: 2.25rem; }
 
 /* Booking */
-.booking { padding: 8.5rem var(--edge) var(--band); background: var(--plaster); }
+/* As tall as the screen from the start, so that nothing visible moves when the hours arrive. */
+.booking { min-height: 100svh; padding: 8.5rem var(--edge) var(--band); background: var(--plaster); }
 .booking h1 { font-size: clamp(2.75rem, 6vw, 5.25rem); line-height: 1.02; letter-spacing: -.025em; }
 /* Sticky: the reason of a refusal shows next to the button at the bottom of a long form. */
 .booking-message { position: sticky; top: .5rem; z-index: 2; min-height: 1.6em; margin-top: 1rem; font-weight: 700; }
@@ -349,8 +350,8 @@ html:has(.photo-viewer[open]) { overflow: hidden; }
 
   <main id="tresc">
     <section class="page-head">
-      <h1>Pytania z&nbsp;gabinetu</h1>
-      <p class="page-lead">Odpowiadamy na to, o&nbsp;co klientki pytają najczęściej.</p>
+      <h1>Pytania klientek</h1>
+      <p class="page-lead">Iga i&nbsp;Marta odpowiadają na pytania, które słyszą najczęściej.</p>
     </section>
     <div class="articles">
       <nav class="article-list" aria-label="Wpisy"><ul>
@@ -363,24 +364,24 @@ html:has(.photo-viewer[open]) { overflow: hidden; }
         <h2>Hybryda czy manicure japoński?</h2>
         <p class="byline">Marta, grudzień 2026</p>
         <p>Hybryda to kolorowy lakier utwardzany w&nbsp;lampie. Trzyma zwykle od dwóch do trzech tygodni i&nbsp;znosi zmywanie, klawiaturę i&nbsp;rękawiczki. Trzeba ją potem porządnie zdjąć. Zrywana na siłę zabiera ze sobą wierzch paznokcia i&nbsp;płytka robi się cienka.</p>
-        <p>Manicure japoński to pasta i&nbsp;puder wcierane w&nbsp;paznokieć polerką. Koloru nie ma, jest połysk, który schodzi stopniowo przez mniej więcej dwa tygodnie. Nic nie odpryskuje, więc nie widać, kiedy minął termin.</p>
-        <p>Jeśli paznokcie się rozdwajają, zacznij od japońskiego i&nbsp;wróć do koloru, kiedy odrosną. Jeśli chcesz czerwień na święta i&nbsp;masz zdrową płytkę, bierz hybrydę.</p>
+        <p>Manicure japoński to pasta i&nbsp;puder wcierane w&nbsp;paznokieć polerką. Koloru nie ma, jest połysk, który schodzi stopniowo przez mniej więcej dwa tygodnie. Nic nie odpryskuje, więc nie musisz pilnować dnia następnej wizyty.</p>
+        <p>Jeśli paznokcie się rozdwajają, zacznij od japońskiego i&nbsp;wróć do koloru, kiedy płytka odrośnie. Jeśli chcesz czerwień na święta i&nbsp;masz zdrową płytkę, bierz hybrydę.</p>
         <p><a href="/kontakt?zabieg=japonski#rezerwacja">Umów manicure japoński</a></p>
       </article>
       <article id="brwi-po-makijazu-permanentnym">
         <h2>Pierwsze dwa tygodnie po makijażu permanentnym brwi</h2>
         <p class="byline">Marta, listopad 2026</p>
-        <p>Przez pierwsze dni brwi są wyraźnie ciemniejsze, niż się umawiałyśmy. To normalne. Potem skóra zaczyna się drobno łuszczyć i&nbsp;kolor schodzi razem z&nbsp;nią, czasem nierówno. Nie skub tego, bo zostaną jasne miejsca.</p>
+        <p>Przez pierwsze dni brwi są wyraźnie ciemniejsze od wybranego koloru. To normalne. Potem skóra zaczyna się drobno łuszczyć i&nbsp;kolor schodzi razem z&nbsp;nią, czasem nierówno. Nie skub tego, bo zostaną jasne miejsca.</p>
         <p>Do końca łuszczenia omijaj saunę, basen, solarium i&nbsp;mocne słońce. Twarz myj normalnie, brwi tylko delikatnie, bez pocierania ręcznikiem.</p>
-        <p>Prawdziwy kolor widać po około miesiącu i&nbsp;wtedy robimy korektę. Jeśli zaczerwienienie i&nbsp;ból zamiast słabnąć rosną albo pojawia się ropa, nie czekaj na korektę, idź do lekarza.</p>
+        <p>Prawdziwy kolor widać mniej więcej po miesiącu i&nbsp;wtedy robię korektę. Jeśli zaczerwienienie i&nbsp;ból nasilają się albo pojawia się ropa, nie czekaj na korektę, idź do lekarza.</p>
         <p><a href="/kontakt?zabieg=permanentny#rezerwacja">Umów makijaż brwi</a></p>
       </article>
       <article id="peeling-kwasowy-zima">
         <h2>Dlaczego na peeling kwasowy lepiej przyjść zimą</h2>
         <p class="byline">Iga, październik 2026</p>
-        <p>Kwas usuwa wierzchnią warstwę naskórka, więc przez jakiś czas po zabiegu skóra jest wrażliwsza na słońce. W&nbsp;grudniu łatwiej ją przed nim ochronić niż w&nbsp;lipcu. Krem z&nbsp;filtrem i&nbsp;tak nakładaj codziennie, także w&nbsp;pochmurne dni.</p>
+        <p>Kwas usuwa wierzchnią warstwę naskórka, więc przez jakiś czas po zabiegu skóra jest wrażliwsza na słońce. W&nbsp;grudniu łatwiej ją chronić niż w&nbsp;lipcu. Krem z&nbsp;filtrem i&nbsp;tak nakładaj codziennie, także w&nbsp;pochmurne dni.</p>
         <p>Przed wizytą powiedz mi o&nbsp;lekach i&nbsp;kremach, szczególnie o&nbsp;retinoidach. Powiedz też, jeśli jesteś w&nbsp;ciąży albo masz skłonność do opryszczki. Czasem trzeba przesunąć termin, czasem wybrać inny zabieg.</p>
-        <p>Po zabiegu skóra może szczypać i&nbsp;łuszczyć się przez kilka dni. Wystarczy łagodny krem i&nbsp;cierpliwość. Retinol i&nbsp;domowe peelingi odstaw, aż przestanie się łuszczyć.</p>
+        <p>Po zabiegu skóra może szczypać i&nbsp;łuszczyć się przez kilka dni. Wystarczy łagodny krem i&nbsp;cierpliwość. Retinol i&nbsp;domowe peelingi odstaw, aż skóra przestanie się łuszczyć.</p>
         <p><a href="/kontakt?zabieg=peeling#rezerwacja">Umów peeling</a></p>
       </article>
       </div>

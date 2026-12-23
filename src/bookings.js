@@ -4,10 +4,10 @@ import { findTreatment, PEOPLE } from '../public/js/treatments.js';
 import { isTakenBySample } from './sample-occupancy.js';
 
 const HOUR_MS = 3_600_000;
-// Visitors of a demo book and never come: after two days their slots open again.
+// Visitors of a demo book and never come. Their slots open again after two days, or earlier
+// when newer bookings push them out: nobody can fill the calendar or keep others from booking.
 export const BOOKING_LIFETIME_MS = 48 * HOUR_MS;
-// Keeps a bored visitor from emptying the calendar.
-export const BOOKINGS_PER_HOUR = 30;
+export const BOOKINGS_KEPT = 25;
 
 export class BookingError extends Error {
   constructor(code, status) {
@@ -44,28 +44,25 @@ const requestedSlots = ({ treatment: key, person, day, hour }, now) => {
   return slots;
 };
 
-const refuseFlood = async (db, now) => {
-  const recent = await db
-    .prepare('SELECT COUNT(DISTINCT booking_id) AS bookings FROM taken_slots WHERE created_at > ?')
-    .bind(now - HOUR_MS)
-    .first();
-  if (recent.bookings >= BOOKINGS_PER_HOUR) throw new BookingError('busy', 429);
-};
+const releaseExpired = (db, now) => db
+  .prepare('DELETE FROM taken_slots WHERE created_at <= ?')
+  .bind(now - BOOKING_LIFETIME_MS);
+
+const releaseOldest = (db) => db
+  .prepare(`DELETE FROM taken_slots WHERE booking_id NOT IN (
+    SELECT booking_id FROM taken_slots GROUP BY booking_id ORDER BY MAX(created_at) DESC LIMIT ?)`)
+  .bind(BOOKINGS_KEPT);
 
 export const book = async (db, request, now) => {
   const slots = requestedSlots(request, now);
-  await refuseFlood(db, now);
   const id = crypto.randomUUID();
   const { person, day, treatment } = request;
-  // A batch is one transaction: a two-slot visit gets both slots or none.
-  const statements = [
-    db.prepare('DELETE FROM taken_slots WHERE created_at <= ?').bind(now - BOOKING_LIFETIME_MS),
-    ...slots.map((slot) => db
-      .prepare('INSERT INTO taken_slots (person, day, hour, booking_id, treatment, created_at) VALUES (?, ?, ?, ?, ?, ?)')
-      .bind(person, day, slot, id, treatment, now)),
-  ];
+  const takeSlot = (slot) => db
+    .prepare('INSERT INTO taken_slots (person, day, hour, booking_id, treatment, created_at) VALUES (?, ?, ?, ?, ?, ?)')
+    .bind(person, day, slot, id, treatment, now);
   try {
-    await db.batch(statements);
+    // A batch is one transaction: a two-slot visit gets both slots or none.
+    await db.batch([releaseExpired(db, now), ...slots.map(takeSlot), releaseOldest(db)]);
   } catch (error) {
     if (/UNIQUE constraint failed/.test(error.message)) throw new BookingError('taken', 409);
     throw error;

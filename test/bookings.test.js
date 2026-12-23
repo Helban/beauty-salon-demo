@@ -2,9 +2,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
-import { slotsFrom, startsOn } from '../public/js/booking-rules.js';
+import { onRequestPost } from '../functions/api/bookings.js';
+import { slotsFrom, startsOn, worksOn } from '../public/js/booking-rules.js';
+import { hoursOn } from '../public/js/schedule.js';
 import { findTreatment } from '../public/js/treatments.js';
-import { book, BOOKING_LIFETIME_MS, BOOKINGS_PER_HOUR, listAvailability } from '../src/bookings.js';
+import { book, BOOKING_LIFETIME_MS, BOOKINGS_KEPT, listAvailability } from '../src/bookings.js';
+import { isTakenBySample } from '../src/sample-occupancy.js';
 
 const NOW = Date.parse('2026-12-23T20:00:00Z');
 const migration = readFileSync(new URL('../migrations/0001_taken_slots.sql', import.meta.url), 'utf8');
@@ -98,13 +101,73 @@ test('a slot opens again after two days', async () => {
   await book(db, visit, later);
 });
 
-test('a flood of bookings is stopped', async () => {
+test('new bookings push out the oldest, so nobody can fill the calendar', async () => {
   const db = createDatabase();
-  for (let count = 0; count < BOOKINGS_PER_HOUR; count += 1) {
-    const person = count % 2 ? 'iga' : 'marta';
-    await book(db, await firstStart(db, 'pachy', person), NOW);
+  const visits = [];
+  for (let count = 0; count <= BOOKINGS_KEPT; count += 1) {
+    const visit = await firstStart(db, 'pachy', count % 2 ? 'iga' : 'marta', NOW + count);
+    await book(db, visit, NOW + count);
+    visits.push(visit);
   }
-  await assert.rejects(firstStart(db, 'pachy', 'iga').then((visit) => book(db, visit, NOW)), { code: 'busy' });
+  const [oldest, second] = visits;
+  assert.ok((await freeHours(db, oldest.person, oldest.day)).includes(oldest.hour));
+  assert.ok(!(await freeHours(db, second.person, second.day)).includes(second.hour));
+});
+
+test('a long visit counts as one booking', async () => {
+  const db = createDatabase();
+  const long = await firstStart(db, 'permanentny', 'marta');
+  await book(db, long, NOW);
+  await book(db, await firstStart(db, 'zel', 'marta', NOW + 1), NOW + 1);
+  for (let count = 2; count < BOOKINGS_KEPT; count += 1) {
+    await book(db, await firstStart(db, 'peeling', 'iga', NOW + count), NOW + count);
+  }
+  assert.ok(!(await freeHours(db, 'marta', long.day)).includes(long.hour));
+});
+
+test('a slot shown as taken by the sample cannot be booked', async () => {
+  const db = createDatabase();
+  const { day, free } = (await listAvailability(db, NOW)).find((entry) => worksOn('iga', entry.day) && entry.free.iga.length < hoursOn(entry.day).length);
+  const hour = hoursOn(day).find((slot) => !free.iga.includes(slot));
+  await assert.rejects(book(db, { treatment: 'peeling', person: 'iga', day, hour }, NOW), { code: 'taken' });
+});
+
+test('nobody can be booked on a day off or beyond the calendar', async () => {
+  const db = createDatabase();
+  const isOpen = (day) => hoursOn(day).find((hour) => !isTakenBySample('iga', day, hour));
+  const [wednesday, monday] = ['2026-12-30', '2027-01-18'];
+  assert.ok(isOpen(wednesday) && isOpen(monday) && worksOn('iga', monday));
+  await assert.rejects(book(db, { treatment: 'peeling', person: 'iga', day: wednesday, hour: isOpen(wednesday) }, NOW), { code: 'invalid' });
+  await assert.rejects(book(db, { treatment: 'peeling', person: 'iga', day: monday, hour: isOpen(monday) }, NOW), { code: 'invalid' });
+});
+
+const send = async (db, body, headers = { Origin: 'https://salon.example' }) => {
+  const request = new Request('https://salon.example/api/bookings', { method: 'POST', body, headers });
+  const answer = await onRequestPost({ request, env: { DB: db } });
+  return { status: answer.status, body: await answer.json() };
+};
+
+test('the endpoint books once and answers a second request with a conflict', async () => {
+  const db = createDatabase();
+  const visit = JSON.stringify(await firstStart(db, 'peeling', 'iga', Date.now()));
+  assert.equal((await send(db, visit)).status, 201);
+  assert.deepEqual(await send(db, visit), { status: 409, body: { error: 'taken' } });
+});
+
+test('the endpoint refuses other sites, malformed and oversized bodies', async () => {
+  const db = createDatabase();
+  const visit = JSON.stringify(await firstStart(db, 'peeling', 'iga', Date.now()));
+  assert.equal((await send(db, visit, {})).status, 403);
+  assert.equal((await send(db, visit, { Origin: 'https://elsewhere.example' })).status, 403);
+  for (const body of ['', '{', 'null', '[]', '7']) assert.equal((await send(db, body)).status, 400, body);
+  assert.equal((await send(db, visit, { Origin: 'https://salon.example', 'Content-Length': '5000' })).status, 400);
+});
+
+test('the endpoint hides the cause of a database failure', async (context) => {
+  context.mock.method(console, 'error', () => {});
+  const broken = { prepare: () => ({ bind: () => ({}) }), batch: async () => { throw new Error('D1_ERROR: secret'); } };
+  const visit = JSON.stringify(await firstStart(createDatabase(), 'peeling', 'iga', Date.now()));
+  assert.deepEqual(await send(broken, visit), { status: 500, body: { error: 'failed' } });
 });
 
 test('every offered day of the year has a free hour', async () => {

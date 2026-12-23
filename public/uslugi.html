@@ -143,7 +143,8 @@ h3 { font-size: 1.625rem; line-height: 1.2; }
 .visit .button { margin-top: 2.25rem; }
 
 /* Booking */
-.booking { padding: 8.5rem var(--edge) var(--band); background: var(--plaster); }
+/* As tall as the screen from the start, so that nothing visible moves when the hours arrive. */
+.booking { min-height: 100svh; padding: 8.5rem var(--edge) var(--band); background: var(--plaster); }
 .booking h1 { font-size: clamp(2.75rem, 6vw, 5.25rem); line-height: 1.02; letter-spacing: -.025em; }
 /* Sticky: the reason of a refusal shows next to the button at the bottom of a long form. */
 .booking-message { position: sticky; top: .5rem; z-index: 2; min-height: 1.6em; margin-top: 1rem; font-weight: 700; }
@@ -350,7 +351,7 @@ html:has(.photo-viewer[open]) { overflow: hidden; }
   <main id="tresc">
     <section class="page-head">
       <h1>Usługi i ceny</h1>
-      <p class="page-lead">Cena na liście jest ceną, którą zapłacisz. Kliknij zabieg, a&nbsp;przejdziesz do wyboru dnia i&nbsp;godziny.</p>
+      <p class="page-lead">Płacisz tyle, ile widzisz w&nbsp;cenniku. Kliknij zabieg, a&nbsp;przejdziesz do wyboru dnia i&nbsp;godziny.</p>
     </section>
     <div class="treatments">
       <section class="treatment-group">
@@ -386,7 +387,7 @@ html:has(.photo-viewer[open]) { overflow: hidden; }
           <li><span class="price-name">Manicure hybrydowy</span> <span class="price-time">60 min</span> <span class="price-amount">120 zł</span> <a class="price-book" href="/kontakt?zabieg=hybryda#rezerwacja" aria-label="Umów: Manicure hybrydowy">Umów</a> <span class="price-about">Zdjęcie starej hybrydy, opracowanie skórek i&nbsp;nowy kolor. Trzyma zwykle od dwóch do trzech tygodni.</span></li>
           <li><span class="price-name">Manicure japoński</span> <span class="price-time">60 min</span> <span class="price-amount">130 zł</span> <a class="price-book" href="/kontakt?zabieg=japonski#rezerwacja" aria-label="Umów: Manicure japoński">Umów</a> <span class="price-about">Odżywcza pasta i&nbsp;puder wcierane w&nbsp;płytkę. Połysk bez lakieru i&nbsp;bez lampy.</span></li>
           <li><span class="price-name">Przedłużanie paznokci żelem</span> <span class="price-time">135 min</span> <span class="price-amount">220 zł</span> <a class="price-book" href="/kontakt?zabieg=zel#rezerwacja" aria-label="Umów: Przedłużanie paznokci żelem">Umów</a> <span class="price-about">Na szablonie, z&nbsp;kolorem w&nbsp;cenie.</span></li>
-          <li><span class="price-name">Uzupełnienie żelu</span> <span class="price-time">60 min</span> <span class="price-amount">160 zł</span> <a class="price-book" href="/kontakt?zabieg=zel_uzupelnienie#rezerwacja" aria-label="Umów: Uzupełnienie żelu">Umów</a> <span class="price-about">Po trzech lub czterech tygodniach, zanim odrost zacznie przeszkadzać.</span></li>
+          <li><span class="price-name">Uzupełnienie żelu</span> <span class="price-time">60 min</span> <span class="price-amount">160 zł</span> <a class="price-book" href="/kontakt?zabieg=zel_uzupelnienie#rezerwacja" aria-label="Umów: Uzupełnienie żelu">Umów</a> <span class="price-about">Zwykle trzy lub cztery tygodnie po założeniu żelu.</span></li>
         </ul>
       </section>
       <section class="treatment-group">
@@ -396,11 +397,11 @@ html:has(.photo-viewer[open]) { overflow: hidden; }
           <picture><source type="image/avif" srcset="/img/lashes.avif"><img src="/img/lashes.webp" width="1000" height="825" alt="Układanie rzęs pęsetą podczas zabiegu" loading="lazy" decoding="async"></picture>
         </div>
         <ul class="price-list">
-          <li><span class="price-name">Laminacja brwi z henną</span> <span class="price-time">60 min</span> <span class="price-amount">150 zł</span> <a class="price-book" href="/kontakt?zabieg=laminacja#rezerwacja" aria-label="Umów: Laminacja brwi z henną">Umów</a> <span class="price-about">Włoski ułożone na kilka tygodni, henna dodaje koloru. Przez dobę nie mocz brwi.</span></li>
+          <li><span class="price-name">Laminacja brwi z henną</span> <span class="price-time">60 min</span> <span class="price-amount">150 zł</span> <a class="price-book" href="/kontakt?zabieg=laminacja#rezerwacja" aria-label="Umów: Laminacja brwi z henną">Umów</a> <span class="price-about">Układa włoski na kilka tygodni, a&nbsp;henna dodaje im koloru. Przez dobę nie mocz brwi.</span></li>
           <li><span class="price-name">Lifting rzęs</span> <span class="price-time">60 min</span> <span class="price-amount">170 zł</span> <a class="price-book" href="/kontakt?zabieg=lifting#rezerwacja" aria-label="Umów: Lifting rzęs">Umów</a> <span class="price-about">Podkręca własne rzęsy, bez doklejania. Przyjdź bez tuszu.</span></li>
           <li><span class="price-name">Przedłużanie rzęs 1:1</span> <span class="price-time">135 min</span> <span class="price-amount">250 zł</span> <a class="price-book" href="/kontakt?zabieg=rzesy#rezerwacja" aria-label="Umów: Przedłużanie rzęs 1:1">Umów</a> <span class="price-about">Jedna rzęsa doklejona do jednej Twojej.</span></li>
-          <li><span class="price-name">Uzupełnienie rzęs 1:1</span> <span class="price-time">60 min</span> <span class="price-amount">160 zł</span> <a class="price-book" href="/kontakt?zabieg=rzesy_uzupelnienie#rezerwacja" aria-label="Umów: Uzupełnienie rzęs 1:1">Umów</a> <span class="price-about">Co trzy, cztery tygodnie. Przyjdź bez tuszu.</span></li>
-          <li><span class="price-name">Makijaż permanentny brwi</span> <span class="price-time">135 min</span> <span class="price-amount">650 zł</span> <a class="price-book" href="/kontakt?zabieg=permanentny#rezerwacja" aria-label="Umów: Makijaż permanentny brwi">Umów</a> <span class="price-about">Metoda pudrowa. Rysunek kredką zatwierdzasz, zanim zaczniemy, a&nbsp;korekta po miesiącu jest w&nbsp;cenie.</span></li>
+          <li><span class="price-name">Uzupełnienie rzęs 1:1</span> <span class="price-time">60 min</span> <span class="price-amount">160 zł</span> <a class="price-book" href="/kontakt?zabieg=rzesy_uzupelnienie#rezerwacja" aria-label="Umów: Uzupełnienie rzęs 1:1">Umów</a> <span class="price-about">Potrzebne co trzy lub cztery tygodnie. Przyjdź bez tuszu.</span></li>
+          <li><span class="price-name">Makijaż permanentny brwi</span> <span class="price-time">135 min</span> <span class="price-amount">650 zł</span> <a class="price-book" href="/kontakt?zabieg=permanentny#rezerwacja" aria-label="Umów: Makijaż permanentny brwi">Umów</a> <span class="price-about">Metoda pudrowa. Rysunek kredką zatwierdzasz, zanim Marta zacznie, a&nbsp;korekta po miesiącu jest w&nbsp;cenie.</span></li>
         </ul>
       </section>
       <section class="treatment-group">

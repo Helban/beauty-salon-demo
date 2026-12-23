@@ -1,12 +1,12 @@
 import { book, BookingError } from '../../src/bookings.js';
+import { jsonResponse } from '../../src/json-response.js';
 
 const MAX_BODY_BYTES = 1000;
 
 const readRequest = async (request) => {
-  const body = await request.text();
-  if (body.length > MAX_BODY_BYTES) throw new BookingError('invalid', 400);
+  if (Number(request.headers.get('Content-Length')) > MAX_BODY_BYTES) throw new BookingError('invalid', 400);
   try {
-    const { treatment, person, day, hour } = JSON.parse(body);
+    const { treatment, person, day, hour } = await request.json();
     return { treatment, person, day, hour };
   } catch (error) {
     if (error instanceof SyntaxError || error instanceof TypeError) throw new BookingError('invalid', 400);
@@ -15,14 +15,12 @@ const readRequest = async (request) => {
 };
 
 export const onRequestPost = async ({ request, env }) => {
-  const headers = { 'Cache-Control': 'no-store' };
   try {
     if (request.headers.get('Origin') !== new URL(request.url).origin) throw new BookingError('invalid', 403);
-    const booking = await book(env.DB, await readRequest(request), Date.now());
-    return Response.json(booking, { status: 201, headers });
+    return jsonResponse(await book(env.DB, await readRequest(request), Date.now()), 201);
   } catch (error) {
-    if (error instanceof BookingError) return Response.json({ error: error.code }, { status: error.status, headers });
+    if (error instanceof BookingError) return jsonResponse({ error: error.code }, error.status);
     console.error('Booking failed', error);
-    return Response.json({ error: 'failed' }, { status: 500, headers });
+    return jsonResponse({ error: 'failed' }, 500);
   }
 };

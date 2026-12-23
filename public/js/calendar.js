@@ -14,7 +14,7 @@ const createDayTile = (day, isOpen) => {
   month.textContent = monthName.format(new Date(`${day}T00:00:00Z`));
   month.ariaHidden = 'true';
   return createTile({
-    name: 'dzien', value: day, content: [number, month, createHidden(describeDay(day))], takenNote: ', brak terminów', disabled: !isOpen,
+    name: 'dzien', value: day, content: [number, month, createHidden(describeDay(day))], takenNote: ', niedostępny', disabled: !isOpen,
   });
 };
 

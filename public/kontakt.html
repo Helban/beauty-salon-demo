@@ -144,7 +144,8 @@ h3 { font-size: 1.625rem; line-height: 1.2; }
 .visit .button { margin-top: 2.25rem; }
 
 /* Booking */
-.booking { padding: 8.5rem var(--edge) var(--band); background: var(--plaster); }
+/* As tall as the screen from the start, so that nothing visible moves when the hours arrive. */
+.booking { min-height: 100svh; padding: 8.5rem var(--edge) var(--band); background: var(--plaster); }
 .booking h1 { font-size: clamp(2.75rem, 6vw, 5.25rem); line-height: 1.02; letter-spacing: -.025em; }
 /* Sticky: the reason of a refusal shows next to the button at the bottom of a long form. */
 .booking-message { position: sticky; top: .5rem; z-index: 2; min-height: 1.6em; margin-top: 1rem; font-weight: 700; }
@@ -353,11 +354,12 @@ html:has(.photo-viewer[open]) { overflow: hidden; }
       <div data-booking-panel>
         <h1>Umów wizytę</h1>
         <p class="booking-message" data-message role="status"></p>
-        <noscript><p>Rezerwacja przez internet potrzebuje JavaScriptu. Bez niego umów się telefonicznie.</p></noscript>
+        <noscript><p>Rezerwacja przez internet działa tylko z&nbsp;włączonym JavaScriptem. Bez niego umów się telefonicznie.</p></noscript>
         <form class="booking-form" data-booking autocomplete="off" hidden>
           <label class="field">Zabieg
             <span class="day-picker"><select name="zabieg" required><option value="">Wybierz z&nbsp;listy</option></select></span>
           </label>
+          <p class="step" data-loading role="status">Sprawdzam wolne terminy…</p>
           <div data-steps hidden>
             <fieldset class="step"><legend>U&nbsp;kogo</legend><div class="hours people-choice" data-people></div></fieldset>
             <fieldset class="step"><legend>Dzień</legend>
@@ -366,10 +368,10 @@ html:has(.photo-viewer[open]) { overflow: hidden; }
             </fieldset>
             <fieldset class="step" data-hours-step hidden><legend>Godzina</legend><div class="hours" data-hours></div></fieldset>
             <div class="step contact-fields">
-              <label class="field">Imię <input name="imie" required minlength="2" maxlength="60"></label>
-              <label class="field">Telefon <input name="telefon" type="tel" inputmode="tel" required pattern="[0-9 +]{9,16}" title="Co najmniej dziewięć cyfr"></label>
+              <label class="field">Imię <input name="imie" autocomplete="given-name" required maxlength="60" pattern=".*\S.*\S.*" title="Co najmniej dwie litery"></label>
+              <label class="field">Telefon <input name="telefon" type="tel" autocomplete="tel" inputmode="tel" required pattern="(?:[ \-]*[0-9+]){9,15}[ \-]*" title="Co najmniej dziewięć cyfr"></label>
             </div>
-            <p class="booking-privacy">To demo: imię i&nbsp;telefon zostają w&nbsp;Twojej przeglądarce. Zapisujemy sam termin i&nbsp;po dwóch dniach go zwalniamy.</p>
+            <p class="booking-privacy">To demo: imię i&nbsp;telefon zostają w&nbsp;Twojej przeglądarce. Na serwer trafia sam termin i&nbsp;po dwóch dniach od rezerwacji znowu jest wolny.</p>
             <p class="booking-summary"><b data-summary-time></b><span data-summary-treatment></span></p>
             <button class="button" name="wyslij" type="submit">Umów wizytę</button>
           </div>
@@ -378,7 +380,7 @@ html:has(.photo-viewer[open]) { overflow: hidden; }
       <div class="confirmation" data-confirmation hidden>
         <h2 tabindex="-1">Wizyta umówiona</h2>
         <p class="booking-summary"><b data-confirmed-time></b><span data-confirmed-visit></span></p>
-        <p><span data-confirmed-name></span>, w&nbsp;prawdziwym gabinecie dostałabyś teraz SMS z&nbsp;potwierdzeniem. To demo, więc nikt nie czeka, ale termin naprawdę zniknął z&nbsp;kalendarza: odśwież stronę i&nbsp;sprawdź.</p>
+        <p><span data-confirmed-name></span>, w&nbsp;prawdziwym gabinecie dostałabyś teraz SMS z&nbsp;potwierdzeniem. To demo, więc nikt na Ciebie nie czeka, ale termin naprawdę zniknął z&nbsp;kalendarza: odśwież stronę i&nbsp;sprawdź.</p>
         <a class="button" href="/kontakt">Umów kolejną wizytę</a>
       </div>
       <div class="booking-room">

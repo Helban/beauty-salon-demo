@@ -10,7 +10,7 @@ const hourGrid = booking.querySelector('[data-hours]');
 const submitButton = booking.querySelector('button');
 
 // Until the server answers, every hour looks open; the booking page checks again anyway.
-let freeHoursByDay = new Map();
+let openHoursByDay = new Map(upcomingDays(todayInWarsaw(), DAYS_OFFERED).map((day) => [day, new Set(hoursOn(day))]));
 
 const chooseHour = (hour) => {
   submitButton.textContent = `Umów wizytę na ${hour}`;
@@ -18,30 +18,47 @@ const chooseHour = (hour) => {
 };
 
 const showDay = (day, preferredHour) => {
-  const free = freeHoursByDay.get(day);
+  const open = openHoursByDay.get(day);
   hourGrid.replaceChildren(...hoursOn(day).map((hour) => createTile({
-    name: 'godzina', value: hour, content: [hour], takenNote: ', zajęte', disabled: Boolean(free) && !free.has(hour),
+    name: 'godzina', value: hour, content: [hour], takenNote: ', zajęte', disabled: !open.has(hour),
   })));
-  const open = [...hourGrid.querySelectorAll('input:enabled')];
-  const chosen = open.find(({ value }) => value === preferredHour) ?? open[0];
+  const tiles = [...hourGrid.querySelectorAll('input:enabled')];
+  const chosen = tiles.find(({ value }) => value === preferredHour) ?? tiles[0];
+  submitButton.disabled = !chosen;
+  if (!chosen) {
+    submitButton.textContent = 'Brak wolnych terminów';
+    return;
+  }
   chosen.checked = true;
   chooseHour(chosen.value);
 };
 
-const showAvailability = async () => {
-  const days = await fetchAvailability();
-  freeHoursByDay = new Map(days.map(({ day, free }) => [day, new Set(Object.values(free).flat())]));
-  const focusedHour = hourGrid.contains(document.activeElement);
-  showDay(daySelect.value, hourGrid.querySelector('input:checked').value);
-  if (focusedHour) hourGrid.querySelector('input:checked').focus();
+const showDays = (preferredDay, preferredHour) => {
+  const options = [...openHoursByDay].map(([day, open]) => {
+    const option = new Option(open.size > 0 ? describeDay(day) : `${describeDay(day)}, brak miejsc`, day);
+    option.disabled = open.size === 0;
+    return option;
+  });
+  daySelect.replaceChildren(...options);
+  const chosen = options.find(({ value, disabled }) => value === preferredDay && !disabled)
+    ?? options.find(({ disabled }) => !disabled) ?? options[0];
+  daySelect.value = chosen.value;
+  showDay(chosen.value, preferredHour);
 };
 
-daySelect.replaceChildren(...upcomingDays(todayInWarsaw(), DAYS_OFFERED).map((day) => new Option(describeDay(day), day)));
-showDay(daySelect.value);
+const showAvailability = async () => {
+  const days = await fetchAvailability();
+  openHoursByDay = new Map(days.map(({ day, free }) => [day, new Set(Object.values(free).flat())]));
+  const focusedHour = hourGrid.contains(document.activeElement);
+  showDays(daySelect.value, hourGrid.querySelector('input:checked').value);
+  if (focusedHour) hourGrid.querySelector('input:checked')?.focus();
+};
+
+showDays();
 
 daySelect.addEventListener('change', () => showDay(daySelect.value));
 hourGrid.addEventListener('change', (event) => chooseHour(event.target.value));
 hourGrid.addEventListener('pointerenter', loadEveningPhoto, { once: true });
 hourGrid.addEventListener('focusin', loadEveningPhoto, { once: true });
 
-showAvailability().catch((error) => console.error('Availability is unknown, all hours stay open', error));
+showAvailability().catch((error) => console.error('Availability is unknown, all hours look open', error));

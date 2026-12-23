@@ -120,7 +120,8 @@ h3 { font-size: 1.625rem; line-height: 1.2; }
 .visit .button { margin-top: 2.25rem; }
 
 /* Booking */
-.booking { padding: 8.5rem var(--edge) var(--band); background: var(--plaster); }
+/* As tall as the screen from the start, so that nothing visible moves when the hours arrive. */
+.booking { min-height: 100svh; padding: 8.5rem var(--edge) var(--band); background: var(--plaster); }
 .booking h1 { font-size: clamp(2.75rem, 6vw, 5.25rem); line-height: 1.02; letter-spacing: -.025em; }
 /* Sticky: the reason of a refusal shows next to the button at the bottom of a long form. */
 .booking-message { position: sticky; top: .5rem; z-index: 2; min-height: 1.6em; margin-top: 1rem; font-weight: 700; }

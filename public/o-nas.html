@@ -143,7 +143,8 @@ h3 { font-size: 1.625rem; line-height: 1.2; }
 .visit .button { margin-top: 2.25rem; }
 
 /* Booking */
-.booking { padding: 8.5rem var(--edge) var(--band); background: var(--plaster); }
+/* As tall as the screen from the start, so that nothing visible moves when the hours arrive. */
+.booking { min-height: 100svh; padding: 8.5rem var(--edge) var(--band); background: var(--plaster); }
 .booking h1 { font-size: clamp(2.75rem, 6vw, 5.25rem); line-height: 1.02; letter-spacing: -.025em; }
 /* Sticky: the reason of a refusal shows next to the button at the bottom of a long form. */
 .booking-message { position: sticky; top: .5rem; z-index: 2; min-height: 1.6em; margin-top: 1rem; font-weight: 700; }
@@ -354,7 +355,7 @@ html:has(.photo-viewer[open]) { overflow: hidden; }
     </section>
     <section class="story">
       <p>Gabinet mieści się w&nbsp;dawnym mieszkaniu w&nbsp;kamienicy przy Lipowej. W&nbsp;większym pokoju stoi łóżko do zabiegów, w&nbsp;mniejszym stolik do manicure.</p>
-      <p>W&nbsp;pokoju jest zawsze tylko jedna klientka. Po każdej mamy kwadrans na sprzątanie i&nbsp;wietrzenie, dlatego wizyty zaczynają się co 75&nbsp;minut, z&nbsp;jedną dłuższą przerwą po południu.</p>
+      <p>W&nbsp;pokoju jest zawsze tylko jedna klientka. Po każdej wizycie jest kwadrans na sprzątanie i&nbsp;wietrzenie, dlatego wizyty zaczynają się co 75&nbsp;minut, z&nbsp;jedną dłuższą przerwą po południu.</p>
     </section>
     <section class="portrait">
       <picture><source type="image/avif" srcset="/img/trolley.avif"><img src="/img/trolley.webp" width="1000" height="1050" alt="Miseczka z zieloną glinką, pędzel i ręczniki na stalowym wózku" loading="lazy" decoding="async"></picture>
@@ -389,8 +390,8 @@ html:has(.photo-viewer[open]) { overflow: hidden; }
       </div>
     </section>
     <section class="closing">
-      <h2>Co z&nbsp;narzędziami?</h2>
-      <p>Metalowe po każdej klientce trafiają do autoklawu. Pilniki i&nbsp;szpatułki są jednorazowe.</p>
+      <h2>Czyste narzędzia</h2>
+      <p>Metalowe narzędzia po każdej klientce trafiają do autoklawu. Pilniki i&nbsp;szpatułki są jednorazowe.</p>
       <a class="button" href="/kontakt#rezerwacja">Umów wizytę</a>
     </section>
   </main>
