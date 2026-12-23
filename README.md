@@ -26,7 +26,7 @@ Cloudflare Pages serves `public/`; two Pages Functions and a D1 (SQLite) databas
 
 ## Run it locally
 
-Needs Node 22.
+Needs Node 22.13 or newer (the tests use its built-in SQLite).
 
 ```bash
 npm ci

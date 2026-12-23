@@ -1,19 +1,13 @@
-import { startsOn } from './booking-rules.js';
+import { nearestStart, startsOfTreatment } from './nearest-start.js';
 import { describeShortDay } from './schedule.js';
 import { TREATMENTS } from './treatments.js';
-
-export const startsOfTreatment = (treatment, people, availability) => (
-  availability
-    .map(({ day, free }) => ({ day, hours: startsOn(day, treatment, people, free).map(({ hour }) => hour) }))
-    .filter(({ hours }) => hours.length > 0)
-);
 
 const describeOpening = (treatment, availability, wish) => {
   const starts = startsOfTreatment(treatment, treatment.people, availability);
   if (starts.length === 0) return 'brak wolnych terminów';
-  const wishedDay = starts.find(({ day }) => day === wish.day);
-  if (wishedDay?.hours.includes(wish.hour)) return `wolne o ${wish.hour}`;
-  return `najbliżej ${describeShortDay(starts[0].day)}, ${starts[0].hours[0]}`;
+  const { day, hour } = nearestStart(starts, wish);
+  if (day === wish.day && hour === wish.hour) return `wolne o ${hour}`;
+  return `najbliższy termin: ${describeShortDay(day)}, ${hour}`;
 };
 
 const createSpan = (className, text) => {

@@ -75,4 +75,4 @@ export const describeDay = (day) => {
 
 export const describeShortDay = (day) => new Intl.DateTimeFormat('pl-PL', {
   weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC',
-}).format(toDate(day));
+}).format(toDate(day)).replace(',', '');

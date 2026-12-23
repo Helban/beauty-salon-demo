@@ -385,7 +385,7 @@ html:has(.photo-viewer[open]) { overflow: hidden; }
             <div class="choice-list" data-treatments></div>
           </div>
           <div data-steps hidden>
-            <p class="chosen-treatment"><b data-chosen-treatment></b> <button class="text-button" type="button" data-change>Zmień zabieg</button></p>
+            <p class="chosen-treatment"><b data-chosen-treatment tabindex="-1"></b> <button class="text-button" type="button" data-change>Zmień zabieg</button></p>
             <fieldset class="step"><legend>U&nbsp;kogo</legend><div class="hours people-choice" data-people></div>
               <p class="people-note" data-people-note></p>
             </fieldset>
@@ -399,7 +399,7 @@ html:has(.photo-viewer[open]) { overflow: hidden; }
                 <label class="field">Imię <input name="imie" autocomplete="given-name" required maxlength="60" pattern=".*\S.*\S.*" title="Co najmniej dwie litery"></label>
                 <label class="field">Telefon <input name="telefon" type="tel" autocomplete="tel" inputmode="tel" required pattern="(?:[ \-]*[0-9+]){9,15}[ \-]*" title="Co najmniej dziewięć cyfr"></label>
               </div>
-              <p class="booking-privacy">To demo: imię i&nbsp;telefon zostają w&nbsp;Twojej przeglądarce. Na serwer trafia sam termin i&nbsp;po dwóch dniach od rezerwacji znowu jest wolny.</p>
+              <p class="booking-privacy">To demo: imię i&nbsp;telefon zostają w&nbsp;Twojej przeglądarce. Na serwer trafiają tylko zabieg, osoba i&nbsp;termin. Najpóźniej po dwóch dniach termin znowu jest wolny.</p>
               <p class="booking-summary"><b data-summary-time></b><span data-summary-treatment></span></p>
               <button class="button" name="wyslij" type="submit">Umów wizytę</button>
             </div>

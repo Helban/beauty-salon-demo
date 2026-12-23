@@ -122,7 +122,8 @@ test('a long visit counts as one booking', async () => {
   for (let count = 2; count < BOOKINGS_KEPT; count += 1) {
     await book(db, await firstStart(db, 'peeling', 'iga', NOW + count), NOW + count);
   }
-  assert.ok(!(await freeHours(db, 'marta', long.day)).includes(long.hour));
+  const stillFree = await freeHours(db, 'marta', long.day);
+  for (const slot of slotsFrom(long.hour, long.day, findTreatment('permanentny'))) assert.ok(!stillFree.includes(slot), slot);
 });
 
 test('a slot shown as taken by the sample cannot be booked', async () => {
@@ -160,7 +161,7 @@ test('the endpoint refuses other sites, malformed and oversized bodies', async (
   assert.equal((await send(db, visit, {})).status, 403);
   assert.equal((await send(db, visit, { Origin: 'https://elsewhere.example' })).status, 403);
   for (const body of ['', '{', 'null', '[]', '7']) assert.equal((await send(db, body)).status, 400, body);
-  assert.equal((await send(db, visit, { Origin: 'https://salon.example', 'Content-Length': '5000' })).status, 400);
+  assert.equal((await send(db, visit.replace('}', `,"padding":"${'x'.repeat(2000)}"}`))).status, 400);
 });
 
 test('the endpoint hides the cause of a database failure', async (context) => {

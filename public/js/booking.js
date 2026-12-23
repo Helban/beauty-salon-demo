@@ -1,11 +1,12 @@
 import { fetchAvailability, sendBooking } from './api.js';
-import { startsOn, worksOn } from './booking-rules.js';
+import { startsOn } from './booking-rules.js';
 import { createCalendar } from './calendar.js';
 import { showConfirmation } from './confirmation.js';
+import { nearestStart, reasonAgainst, startsOfTreatment } from './nearest-start.js';
 import { showLight } from './room-light.js';
 import { describeDay, hoursOn } from './schedule.js';
 import { createTile } from './tiles.js';
-import { createTreatmentList, startsOfTreatment } from './treatment-list.js';
+import { createTreatmentList } from './treatment-list.js';
 import { findTreatment, PEOPLE } from './treatments.js';
 
 const ANYONE = 'dowolna';
@@ -45,40 +46,43 @@ const showSummary = () => {
 };
 
 const showSlot = (starts, { day, hour }) => {
-  part('days').replaceChildren(...createCalendar(availability.map((entry) => entry.day), new Set(starts.map((entry) => entry.day))));
+  part('days').replaceChildren(...createCalendar(availability.map((entry) => entry.day), new Set(starts.map((start) => start.day))));
   check('dzien', day);
-  const open = starts.find((entry) => entry.day === day).hours;
+  const open = new Set(starts.filter((start) => start.day === day).map((start) => start.hour));
   part('hours').replaceChildren(...hoursOn(day).map((slot) => createTile({
-    name: 'godzina', value: slot, content: [slot], takenNote: ', zajęte', disabled: !open.includes(slot),
+    name: 'godzina', value: slot, content: [slot], takenNote: ', zajęte', disabled: !open.has(slot),
   })));
   check('godzina', hour);
   showSummary();
 };
 
-const slotNearestToWish = (starts) => {
-  const wishedDay = starts.find(({ day }) => day === wish.day);
-  const { day, hours } = wishedDay ?? starts[0];
-  return { day, hour: hours.includes(wish.hour) ? wish.hour : hours[0] };
-};
+const isWish = ({ day, hour }) => !wish.day || !wish.hour || (day === wish.day && hour === wish.hour);
 
-const explainOtherSlot = ({ day, hour }) => {
-  const people = chosenPeople();
-  const dayOff = people.length === 1 && !worksOn(people[0], wish.day);
-  const reason = dayOff ? `${PEOPLE[people[0]].name} nie pracuje w wybranym dniu.` : 'Wybrany termin nie pasuje do tego zabiegu.';
-  return `${reason} Najbliższy wolny: ${slotText(day, hour).toLowerCase()}.`;
-};
-
-const showOpenSlots = () => {
+// Selects the wish or the start nearest to it and says why it is not the wish.
+const showOpenSlots = (reason) => {
   const starts = startsOfTreatment(treatment, chosenPeople(), availability);
   part('slots').hidden = starts.length === 0;
   if (starts.length === 0) {
     say(MESSAGES.full);
     return;
   }
-  const slot = slotNearestToWish(starts);
+  const slot = nearestStart(starts, wish);
   showSlot(starts, slot);
-  const wished = wish.day && wish.hour;
-  if (wished && (slot.day !== wish.day || slot.hour !== wish.hour)) say(explainOtherSlot(slot));
+  if (reason || !isWish(slot)) {
+    say(`${reason ?? reasonAgainst(wish, treatment, chosenPeople())} Najbliższy wolny: ${slotText(slot.day, slot.hour).toLowerCase()}.`);
+  }
+};
+
+const showDay = (day) => {
+  const starts = startsOfTreatment(treatment, chosenPeople(), availability);
+  const hour = wish.hour ?? checked('godzina');
+  const slot = nearestStart(starts.filter((start) => start.day === day), { day, hour });
+  if (wish.hour && slot.hour !== hour) {
+    say(`${reasonAgainst({ day, hour }, treatment, chosenPeople())} Zaznaczona jest najbliższa wolna godzina, ${slot.hour}.`);
+  }
+  wish.day = day;
+  showSlot(starts, slot);
+  form.querySelector('input[name="dzien"]:checked').focus();
 };
 
 const showPeople = () => {
@@ -111,9 +115,7 @@ const chooseTreatment = (key) => {
 
 const refreshAfterRefusal = async (reason) => {
   availability = await fetchAvailability();
-  showOpenSlots();
-  const slot = checked('godzina') ? ` Najbliższy wolny: ${slotText(checked('dzien'), checked('godzina')).toLowerCase()}.` : '';
-  say(MESSAGES[reason] + slot);
+  showOpenSlots(reason);
 };
 
 const submitBooking = async () => {
@@ -126,7 +128,7 @@ const submitBooking = async () => {
     showConfirmation(booking, fields.imie.value.trim());
   } catch (error) {
     console.error('Booking refused', error);
-    if (error.code === 'taken' || error.code === 'invalid') await refreshAfterRefusal(error.code);
+    if (error.code === 'taken' || error.code === 'invalid') await refreshAfterRefusal(MESSAGES[error.code]);
     else say(MESSAGES.failed);
   }
 };
@@ -135,24 +137,20 @@ part('treatments').addEventListener('click', (event) => {
   const row = event.target.closest('button');
   if (!row) return;
   chooseTreatment(row.value);
-  part('change').focus({ preventScroll: true });
+  part('chosen-treatment').focus({ preventScroll: true });
   part('booking-panel').scrollIntoView({ behavior: 'instant' });
 });
 
 part('change').addEventListener('click', () => {
+  const { key } = treatment;
   showTreatments();
-  part('treatments').querySelector('button').focus();
+  part('treatments').querySelector(`button[value="${key}"]`).focus();
 });
 
 form.addEventListener('change', ({ target }) => {
   say('');
   if (target.name === 'osoba') showOpenSlots();
-  if (target.name === 'dzien') {
-    wish.day = target.value;
-    const starts = startsOfTreatment(treatment, chosenPeople(), availability);
-    showSlot(starts, slotNearestToWish(starts));
-    form.querySelector('input[name="dzien"]:checked').focus();
-  }
+  if (target.name === 'dzien') showDay(target.value);
   if (target.name === 'godzina') {
     Object.assign(wish, { day: checked('dzien'), hour: target.value });
     showSummary();
@@ -172,6 +170,8 @@ form.addEventListener('submit', async (event) => {
   } finally {
     fields.wyslij.disabled = false;
     fields.wyslij.textContent = 'Umów wizytę';
+    // A disabled button loses the focus; after a refusal the keyboard has to stay in the form.
+    if (!part('booking-panel').hidden) fields.wyslij.focus({ preventScroll: true });
   }
 });
 
