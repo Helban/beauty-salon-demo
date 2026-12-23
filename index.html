@@ -71,7 +71,7 @@ h3 { font-size: 1.625rem; line-height: 1.2; }
 .site-nav { position: fixed; inset: 0 0 auto; width: 100%; max-width: none; padding: 1.25rem var(--edge) 2rem; border: 0; background: var(--shade); color: var(--linen); }
 .site-nav::backdrop { background: #1f100db3; }
 .site-nav a { display: block; padding: .7rem 0; font: 500 1.75rem/1.2 var(--serif); text-decoration: none; }
-.site-nav a:hover { text-decoration: underline; }
+.site-nav a:hover, .site-nav [aria-current] { text-decoration: underline; }
 .menu-close { display: block; margin-left: auto; }
 /* Without the Popover API the menu could never close; the footer repeats every link. */
 @supports not selector(:popover-open) {
@@ -139,6 +139,52 @@ h3 { font-size: 1.625rem; line-height: 1.2; }
 .visit-photo { margin-top: 2.5rem; }
 .visit .button { margin-top: 2.25rem; }
 
+/* Sub-pages */
+.page-head { position: relative; padding: 9rem var(--edge) 3.5rem; background: var(--tile-dark); }
+.page-head-plaster { background: var(--plaster); }
+.page-head h1 { max-width: 60rem; font-size: clamp(2.75rem, 6vw, 5.25rem); line-height: 1.02; letter-spacing: -.025em; }
+.page-lead { max-width: 38rem; margin-top: 1.1rem; font-size: 1.1875rem; line-height: 1.5; }
+.page-head-photo { display: flex; align-items: end; min-height: min(72svh, 44rem); overflow: hidden; background: var(--shade); }
+.page-head-photo picture, .page-head-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 70% 60%; }
+.page-head-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#1a0d0ae0, #1a0d0ac2 5.5rem, #1a0d0a33 11rem, #1a0d0ae6); }
+.page-head-photo h1 { position: relative; z-index: 1; }
+
+.treatments { padding: 1rem var(--edge) var(--band); background: var(--glaze); color: var(--tile-dark); }
+.treatment-group { padding-top: 3.5rem; }
+.treatment-group img { width: 100%; margin-top: 1.25rem; aspect-ratio: 16 / 9; object-fit: cover; }
+.price-about { grid-column: 1 / -1; max-width: 36rem; margin-top: .2rem; }
+.treatment-group .price-list { margin-top: 1.5rem; }
+
+.gallery { columns: 2; column-gap: .75rem; padding: 0 var(--edge); background: var(--plaster); }
+.gallery li { break-inside: avoid; padding-bottom: .75rem; }
+.gallery a { display: block; }
+.gallery img { width: 100%; }
+.photo-viewer { max-width: none; max-height: none; width: 100%; height: 100%; padding: 1rem; border: 0; background: #1f100df2; }
+.photo-viewer[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 1rem; justify-items: center; }
+.photo-viewer img { max-height: 100%; object-fit: contain; }
+
+.closing { padding: var(--band) var(--edge); background: var(--tile-dark); }
+.closing p { max-width: 34rem; margin-top: .9rem; font-size: 1.1875rem; }
+.closing .button { margin-top: 1.75rem; }
+
+.story { display: grid; gap: 1.25rem; padding: var(--band) var(--edge); background: var(--glaze); color: var(--tile-dark); font-size: 1.25rem; }
+.story p { max-width: 34rem; }
+.portrait { background: var(--plaster); }
+.portrait-reversed { background: #2f1a17; }
+.portrait img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.portrait > div { padding: 2.5rem var(--edge) 3.5rem; }
+.portrait h2 { font-size: clamp(2rem, 3.4vw, 3rem); }
+.portrait p { max-width: 34rem; margin-top: 1rem; }
+.portrait .week { margin-top: 1.5rem; }
+
+.articles { padding: var(--band) var(--edge); background: var(--glaze); color: var(--tile-dark); }
+.article-list li + li { margin-top: .25rem; }
+.article-list a { display: inline-block; padding: .4rem 0; font-weight: 700; }
+.articles article { max-width: 40rem; padding-top: 4rem; }
+.articles article p { margin-top: 1rem; font-size: 1.125rem; line-height: 1.65; }
+.articles h2 { font-size: clamp(2rem, 3.2vw, 2.75rem); }
+.articles article .byline { margin-top: .6rem; font-size: 1rem; }
+
 .site-footer { padding: 3.5rem var(--edge) 2rem; background: var(--shade); }
 .footer-columns { display: grid; gap: 2rem; }
 .footer-columns .brand { display: inline-block; }
@@ -177,6 +223,24 @@ h3 { font-size: 1.625rem; line-height: 1.2; }
   .visit-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 2.5rem; margin-top: 2.5rem; }
   .visit-facts dt { margin-top: 0; }
   .visit-photo { margin: 0; }
+
+  .page-head { padding: 11rem var(--edge) 5rem; }
+  .treatments { padding-top: 2rem; }
+  .treatment-group { display: grid; grid-template-columns: 4fr 8fr; gap: 0 clamp(2.5rem, 7vw, 7rem); padding-top: 5rem; }
+  .treatment-group img { aspect-ratio: 5 / 4; }
+  .gallery { columns: 3; column-gap: 1rem; }
+  .gallery li { padding-bottom: 1rem; }
+  .photo-viewer { padding: 2rem; }
+  .story { grid-template-columns: 7fr 5fr; gap: clamp(2.5rem, 7vw, 7rem); font-size: 1.375rem; line-height: 1.5; }
+  .portrait { display: grid; grid-template-columns: 5fr 7fr; }
+  .portrait-reversed { grid-template-columns: 7fr 5fr; }
+  .portrait-reversed picture { order: 1; }
+  .portrait img { height: 100%; max-height: 40rem; aspect-ratio: auto; }
+  .portrait > div { align-self: center; padding: 4rem clamp(2.5rem, 7vw, 7rem); }
+  .portrait-reversed > div { padding-left: var(--edge); }
+  .articles { display: grid; grid-template-columns: 4fr 8fr; gap: 0 clamp(2.5rem, 7vw, 7rem); align-items: start; }
+  .article-list { position: sticky; top: 2rem; }
+  .articles article:first-child { padding-top: 0; }
 
   .footer-columns { grid-template-columns: 2fr 1fr 1fr; }
 }
@@ -308,7 +372,7 @@ h3 { font-size: 1.625rem; line-height: 1.2; }
             <ul class="price-list">
               <li><a href="/kontakt?zabieg=oczyszczanie#rezerwacja"><span class="price-name">Oczyszczanie z maską z zielonej glinki</span><span class="price-time">60 min</span><span class="price-amount">180 zł</span><span class="price-book">Umów</span></a></li>
               <li><a href="/kontakt?zabieg=peeling#rezerwacja"><span class="price-name">Peeling kwasowy</span><span class="price-time">45 min</span><span class="price-amount">220 zł</span><span class="price-book">Umów</span></a></li>
-              <li><a href="/kontakt?zabieg=mezoterapia#rezerwacja"><span class="price-name">Mezoterapia mikroigłowa</span><span class="price-time">75 min</span><span class="price-amount">380 zł</span><span class="price-book">Umów</span></a></li>
+              <li><a href="/kontakt?zabieg=mezoterapia#rezerwacja"><span class="price-name">Mezoterapia mikroigłowa</span><span class="price-time">60 min</span><span class="price-amount">380 zł</span><span class="price-book">Umów</span></a></li>
             </ul>
           </section>
           <section class="price-group">
@@ -322,7 +386,7 @@ h3 { font-size: 1.625rem; line-height: 1.2; }
             <h3>Paznokcie</h3>
             <p>U Marty</p>
             <ul class="price-list">
-              <li><a href="/kontakt?zabieg=hybryda#rezerwacja"><span class="price-name">Manicure hybrydowy</span><span class="price-time">75 min</span><span class="price-amount">120 zł</span><span class="price-book">Umów</span></a></li>
+              <li><a href="/kontakt?zabieg=hybryda#rezerwacja"><span class="price-name">Manicure hybrydowy</span><span class="price-time">60 min</span><span class="price-amount">120 zł</span><span class="price-book">Umów</span></a></li>
               <li><a href="/kontakt?zabieg=japonski#rezerwacja"><span class="price-name">Manicure japoński</span><span class="price-time">60 min</span><span class="price-amount">130 zł</span><span class="price-book">Umów</span></a></li>
             </ul>
           </section>
@@ -332,7 +396,7 @@ h3 { font-size: 1.625rem; line-height: 1.2; }
             <ul class="price-list">
               <li><a href="/kontakt?zabieg=laminacja#rezerwacja"><span class="price-name">Laminacja brwi z henną</span><span class="price-time">60 min</span><span class="price-amount">150 zł</span><span class="price-book">Umów</span></a></li>
               <li><a href="/kontakt?zabieg=lifting#rezerwacja"><span class="price-name">Lifting rzęs</span><span class="price-time">60 min</span><span class="price-amount">170 zł</span><span class="price-book">Umów</span></a></li>
-              <li><a href="/kontakt?zabieg=permanentny#rezerwacja"><span class="price-name">Makijaż permanentny brwi</span><span class="price-time">150 min</span><span class="price-amount">650 zł</span><span class="price-book">Umów</span></a></li>
+              <li><a href="/kontakt?zabieg=permanentny#rezerwacja"><span class="price-name">Makijaż permanentny brwi</span><span class="price-time">135 min</span><span class="price-amount">650 zł</span><span class="price-book">Umów</span></a></li>
             </ul>
           </section>
         <p class="prices-more"><a href="/uslugi">Wszystkie zabiegi z opisami</a></p>
@@ -402,6 +466,7 @@ h3 { font-size: 1.625rem; line-height: 1.2; }
         <li>ul. Lipowa, Warszawa Powiśle</li>
         <li>od poniedziałku do piątku 9:00–20:00</li>
         <li>w sobotę 9:00–15:15</li>
+        <li>tel. 22&nbsp;000&nbsp;00&nbsp;00, numer przykładowy</li>
       </ul>
       <ul>
         <li><a href="/uslugi">Usługi</a></li>
@@ -411,7 +476,7 @@ h3 { font-size: 1.625rem; line-height: 1.2; }
         <li><a href="/kontakt">Kontakt</a></li>
       </ul>
     </div>
-    <p class="footer-note">Gabinet, osoby i ceny są wymyślone, a&nbsp;wnętrze to obraz wygenerowany na potrzeby tego dema. Projekt i wykonanie: <a href="https://helban.dev">helban.dev</a>.</p>
+    <p class="footer-note">Gabinet, osoby i ceny są wymyślone, a&nbsp;wnętrze to obraz wygenerowany na potrzeby tego dema. Zdjęcia zabiegów pochodzą z&nbsp;Unsplash. Projekt i wykonanie: <a href="https://helban.dev">helban.dev</a>.</p>
   </footer>
 </body>
 </html>

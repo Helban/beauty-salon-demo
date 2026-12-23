@@ -3,7 +3,7 @@ import globals from 'globals';
 import js from '@eslint/js';
 
 export default defineConfig([
-  { ignores: ['node_modules/', '.wrangler/', 'js/main.js'] },
+  { ignores: ['node_modules/', '.wrangler/'] },
   {
     files: ['**/*.js'],
     plugins: { js },

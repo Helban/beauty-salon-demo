@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "css": "node scripts/inline-css.js",
+    "sync": "node scripts/sync-pages.js",
     "test": "node --test \"test/**/*.test.js\"",
     "lint": "eslint ."
   },
