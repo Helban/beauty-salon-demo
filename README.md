@@ -21,7 +21,7 @@ everybody else. The salon, the people and the prices are invented, and every pag
 
 ## Stack
 
-Hand-written HTML, plain CSS and ES modules, no framework and no build step at deploy time.
+Plain HTML, CSS and ES modules, no framework and no build step at deploy time.
 Cloudflare Pages serves `public/`; two Pages Functions and a D1 (SQLite) database keep the bookings.
 
 ## Run it locally
